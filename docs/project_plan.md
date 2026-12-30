@@ -1,23 +1,26 @@
 # Smart Rail: Multi-Train AI Scheduling & Conflict Resolution Simulator
 
-## 1. Project Overview & Ultimate Goal
-**Smart Rail** is an interactive multi-agent railway simulation, network topology designer, and AI-driven conflict resolution system built with Python, Pygame, and NetworkX. The system models complex planar railway networks, schedules train fleets across single-track segments without head-on or rear-end collisions, and minimizes aggregate system delay using graph algorithms and constraint solvers.
+## 1. Project Overview & Goal
+**Smart Rail** is an offline planning simulator for what-if questions on a railway, such as adding trains or a passing loop. It schedules trains without collisions or deadlocks and reports how the plan copes with delays. Live dispatching and signalling are out of scope, because they need formal safety certification.
+
+**Status:** the scheduling, study and import features are built and tested. Nothing has been validated against real running. See [TODO.md](TODO.md).
 
 ---
 
-## 2. Scope & Target Capabilities
+## 2. Scope & Capabilities
 
-### A. Graph Topology & Pathfinding Engine
-- Arbitrary planar railway networks represented as undirected weighted graphs.
-- Real-world and benchmark topologies (Egypt, Hub, London, Empty, and procedurally generated random networks).
-- Pathfinding suite: **BFS** (unweighted fewest hops), **DFS** (deep exploration), **Dijkstra** (time-weighted optimal), and **Floyd-Warshall** (all-pairs shortest paths matrix).
+### A. Network and Pathfinding
+- Stations with platforms, lengths and sidings; junctions; single or parallel tracks with direction, signal blocks, speed limits, gradients and closures.
+- Trains with top speed, acceleration, braking, length, timetables, connections and turnarounds.
+- Pathfinding: **BFS**, **DFS**, **Dijkstra** and **Floyd-Warshall**.
 
-### B. Intelligent Deconfliction Engine
-- **Spatial-Temporal Reservation Table:** Block reservations on undirected track segments $(u, v)$ over intervals $[t_1, t_2]$.
-- **Greedy Heuristic:** Incremental booking with fixed-step delay backoff upon detecting contention.
-- **CSP / CNF Solver:** Disjunctive constraint lookahead evaluating multi-block headway windows.
-- **Priority EDF:** Priority-aware dispatching giving Express trains shorter headway buffers over freight trains.
-- **Dynamic Alternative Rerouting:** K-shortest paths alternative corridor exploration to bypass track congestion.
+### B. Scheduling and Studies
+- **Whole-journey booking:** track and station space are reserved before a train moves.
+- **Solvers:** First Fit, Greedy, Priority EDF and Dynamic Reroute.
+- **Optimisers:** a booking-order heuristic, and an optional OR-Tools CP-SAT planner.
+- **Studies:** replay under random delays, punctuality and capacity reports, comparison with recorded arrivals.
+- **Independent validator:** checks every schedule without sharing the schedulers' logic.
+- **Import:** OpenStreetMap, GTFS and railML files.
 
 ### C. Data-Driven Architecture & Persistence
 - **Zero Hardcoded Constants:** All colors, window dimensions, simulation physics, headway margins, and typography defined in `data/config.json`.
@@ -33,20 +36,16 @@
 graph TD
     CFG[data/config.json] --> CM[ConfigManager]
     MAP[data/maps/*.json] --> SM[ScenarioManager]
-    
-    CM --> APP[App Controller - main.py]
+    FILES[OSM / GTFS / railML] --> IMP[importers] --> MAP
+    CM --> APP[main.py window]
     SM --> APP
-    
+    CM --> TOOLS[tools: command line]
+    SM --> TOOLS
     APP --> SE[SimulationEngine]
-    APP --> UI[UI Subsystem]
-    APP --> GEN[Map Generator]
-    
-    SE --> SCH[Deconfliction Schedulers]
-    SCH --> CSP[CSP / CNF Solver]
-    SCH --> GRD[Greedy Solver]
-    SCH --> EDF[Priority EDF]
-    SCH --> DRR[Dynamic Reroute]
-    
-    SCH --> MOD[RailwayGraph & Models]
-    SCH --> PATH[Pathfinders: BFS / DFS / Dijkstra / Floyd-Warshall]
+    TOOLS --> SE
+    TOOLS --> AN[analysis: delays, optimisers, validation]
+    AN --> SE
+    SE --> SCH[algorithms: schedulers]
+    SCH --> NET[core: network and physics]
+    SE --> VAL[core: independent validator]
 ```

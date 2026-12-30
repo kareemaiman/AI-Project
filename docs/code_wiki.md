@@ -4,14 +4,14 @@
 
 ## 1. Meta Information
 * **Project Name:** Smart Rail (Multi-Train AI Scheduling & Conflict Resolution Simulator)
-* **Version:** 2.0.0 (Data-Driven Enterprise Architecture)
-* **Last Updated:** 2026-08-30
+* **Version:** 3.0.0 (operator studies)
+* **Last Updated:** 2026-12-31
 * **Primary Author & Maintainer:** Kareem & Team
 
 ---
 
 ## 2. Technical Stack
-* **Language:** Python 3.9+
+* **Language:** Python 3.10+; optional `ortools`
 * **GUI & Graphics Engine:** `pygame` (v2.5+), `pygame_gui` (v0.6.9+)
 * **Graph Modeling:** `networkx` (v3.0+)
 * **Configuration & Serialization:** JSON schema with multi-layer fallback validation
@@ -23,48 +23,32 @@
 ## 3. Codebase Package Architecture
 
 ```
-ai project/
-├── data/
-│   ├── config.json               # Centralized configuration (zero hardcoded values)
-│   └── maps/                     # Standardized JSON scenario files
-│       ├── egypt.json            # Egypt National Rail network
-│       ├── hub.json              # Radial spoke-and-hub benchmark
-│       ├── london.json           # London terminal network
-│       └── empty.json            # Blank canvas
-├── core/
-│   ├── config_manager.py         # JSON config loader, schema validator & fallback recovery
-│   ├── logger.py                 # Structured rotating logger (smart_rail.log) & error formatters
-│   ├── models.py                 # RailwayGraph, TrainAgent, RouteConfig, ScheduleEvent
-│   ├── scenario_manager.py       # JSON map loader, dynamic directory scanner & JSON map exporter
-│   └── simulation_engine.py      # Discrete tick loop, multi-agent stepping & deconfliction metrics
-├── algorithms/
-│   ├── base.py                   # Base interface & spatial-temporal reservation table
-│   ├── bfs.py                    # Breadth-First Search (minimum station hops)
-│   ├── dfs.py                    # Depth-First Search (deep route exploration)
-│   ├── dijkstra.py               # Dijkstra shortest path (time-optimal)
-│   ├── floyd_warshall.py         # Floyd-Warshall all-pairs shortest path matrix
-│   ├── cnf_csp.py                # Constraint Satisfaction Problem (CSP / CNF lookahead)
-│   ├── greedy.py                 # Greedy earliest-available reservation with step backoff
-│   ├── priority_edf.py           # Priority Earliest Deadline First (Express vs Freight)
-│   └── dynamic_reroute.py        # Dynamic k-shortest paths alternative corridor deconfliction
-├── generators/
-│   └── map_generator.py          # Procedural MST-based random railway graph & fleet generator
-├── ui/
-│   ├── ui_widgets.py             # Responsive Pygame-GUI widget hierarchy & auto-spacing
-│   ├── ui_views.py               # Rendering pipeline (map, grid, HUD, tabs, 24h Gantt chart)
-│   └── event_handler.py          # Mouse canvas interactions (station linking, deleting, panning)
-├── scripts/
-│   └── parse_functions.py        # AST docstring parser regenerating functions.md
-├── main.py                       # Top-level application controller (< 350 lines)
-├── test_suite.py                 # 6 automated unit & integration test suites
-├── requirements.txt              # Package dependencies
-├── manual_tests.csv              # QA test matrix
-├── project_plan.md               # Architecture goals and scope
-├── dev_rules.md                  # Development safety baseline (<400 lines rule)
-├── code_wiki.md                  # System blueprint (this document)
-├── functions.md                  # Auto-generated API catalog
-└── README.md                     # GitHub README
+.
+├── main.py              # Application entry point (the window)
+├── algorithms/          # Pathfinders, schedulers, bookings and journey search
+├── core/                # Network, physics, models, engine, replay, validator, map format
+├── analysis/            # Delay studies, optimisers (heuristic and CP-SAT), validation
+├── tools/               # Command-line programs: python -m tools.<name>
+├── importers/           # OpenStreetMap, GTFS and railML import
+├── generators/          # Random network generator
+├── ui/                  # Pygame widgets, drawing and mouse handling
+├── data/                # config.json and maps/
+├── tests/               # Unit, integration and randomised tests
+└── docs/                # Guides, session reports, todo list, screenshots, archive
 ```
+
+| Package | Modules |
+| :--- | :--- |
+| `algorithms/` | `base` (scheduler interface), `reservation` (bookings), `route_search` (whole-journey search), `first_fit`, `greedy`, `priority_edf`, `dynamic_reroute`, `bfs`, `dfs`, `dijkstra`, `floyd_warshall` |
+| `core/` | `config_manager`, `logger`, `models`, `network`, `physics`, `scenario_format`, `scenario_manager`, `simulation_engine`, `execution` (replay with delays), `schedule_validator` |
+| `analysis/` | `reports`, `optimiser` (booking order), `cpsat` and `cpsat_rules` (exact planner, needs OR-Tools), `calibration` (error against recorded arrivals) |
+| `tools/` | `check_schedules`, `simulate`, `optimise`, `validate`, `import_map` |
+| `importers/` | `osm`, `gtfs`, `railml`, `common` |
+| `generators/` | `map_generator` |
+| `ui/` | `ui_widgets`, `ui_views`, `event_handler` |
+| `data/maps/` | `egypt`, `cairo_alexandria` (OpenStreetMap), `hub`, `london`, `empty` |
+
+`scripts/` (function catalog, screenshots, PDF report) is kept locally and is not in the repository.
 
 ---
 
@@ -72,14 +56,14 @@ ai project/
 
 | Algorithm | Type | Implementation File | Key Metric / Optimization |
 | :--- | :--- | :--- | :--- |
-| **BFS** | Pathfinding | [`algorithms/bfs.py`](file:///c:/Users/karee/OneDrive/Desktop/random%20projects/ai%20project/algorithms/bfs.py) | Unweighted shortest path (fewest station hops). |
-| **DFS** | Pathfinding | [`algorithms/dfs.py`](file:///c:/Users/karee/OneDrive/Desktop/random%20projects/ai%20project/algorithms/dfs.py) | Deep path exploration / loop avoidance. |
-| **Dijkstra** | Pathfinding | [`algorithms/dijkstra.py`](file:///c:/Users/karee/OneDrive/Desktop/random%20projects/ai%20project/algorithms/dijkstra.py) | Time-weighted travel duration minimization. |
-| **Floyd-Warshall** | Pathfinding | [`algorithms/floyd_warshall.py`](file:///c:/Users/karee/OneDrive/Desktop/random%20projects/ai%20project/algorithms/floyd_warshall.py) | $O(1)$ all-pairs shortest paths query matrix. |
-| **Greedy** | Deconfliction | [`algorithms/greedy.py`](file:///c:/Users/karee/OneDrive/Desktop/random%20projects/ai%20project/algorithms/greedy.py) | Incremental slot allocation with fixed-step backoff. |
-| **CSP / CNF** | Deconfliction | [`algorithms/cnf_csp.py`](file:///c:/Users/karee/OneDrive/Desktop/random%20projects/ai%20project/algorithms/cnf_csp.py) | Multi-interval disjunctive headway constraint clauses. |
-| **Priority EDF** | Deconfliction | [`algorithms/priority_edf.py`](file:///c:/Users/karee/OneDrive/Desktop/random%20projects/ai%20project/algorithms/priority_edf.py) | Express tier preemption & priority dispatching. |
-| **Dynamic Reroute** | Deconfliction | [`algorithms/dynamic_reroute.py`](file:///c:/Users/karee/OneDrive/Desktop/random%20projects/ai%20project/algorithms/dynamic_reroute.py) | K-shortest path load balancing around congested tracks. |
+| **BFS** | Pathfinding | [`algorithms/bfs.py`](../algorithms/bfs.py) | Unweighted shortest path (fewest station hops). |
+| **DFS** | Pathfinding | [`algorithms/dfs.py`](../algorithms/dfs.py) | Deep path exploration / loop avoidance. |
+| **Dijkstra** | Pathfinding | [`algorithms/dijkstra.py`](../algorithms/dijkstra.py) | Time-weighted travel duration minimization. |
+| **Floyd-Warshall** | Pathfinding | [`algorithms/floyd_warshall.py`](../algorithms/floyd_warshall.py) | $O(1)$ all-pairs shortest paths query matrix. |
+| **Greedy** | Deconfliction | [`algorithms/greedy.py`](../algorithms/greedy.py) | Incremental slot allocation with fixed-step backoff. |
+| **First Fit** | Deconfliction | [`algorithms/first_fit.py`](../algorithms/first_fit.py) | First-come-first-served booking of the earliest feasible journey. |
+| **Priority EDF** | Deconfliction | [`algorithms/priority_edf.py`](../algorithms/priority_edf.py) | Books higher-priority trains first. |
+| **Dynamic Reroute** | Deconfliction | [`algorithms/dynamic_reroute.py`](../algorithms/dynamic_reroute.py) | K-shortest path load balancing around congested tracks. |
 
 ---
 
@@ -91,5 +75,10 @@ ai project/
 ---
 
 ## 6. Error Handling & Logging Strategy
-* **Logging:** Configured via [`core/logger.py`](file:///c:/Users/karee/OneDrive/Desktop/random%20projects/ai%20project/core/logger.py) with rotating file handler `smart_rail.log`.
+* **Logging:** Configured via [`core/logger.py`](../core/logger.py) with rotating file handler `smart_rail.log`.
 * **Graceful Degradation:** Automatic default fallback on JSON parse failure, non-crashing handling of unselected train removal, safe integer coordinate validation, and informative GUI banner feedback.
+
+---
+
+## 7. Testing
+`python -m pytest tests` runs the tests; `python tests/check_coverage.py` also requires every function and class to be exercised. Install `requirements-exact.txt` first, or the CP-SAT tests are skipped and that check fails. See the [operator guide](operator_guide.md) for the tools and limits.

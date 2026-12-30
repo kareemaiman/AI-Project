@@ -22,3 +22,7 @@ scripts/
 .vscode/
 .idea/
 *.swp
+
+# Test and coverage output
+.pytest_cache/
+.coverage

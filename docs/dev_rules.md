@@ -7,10 +7,12 @@ This document establishes the safety baseline, coding standards, and architectur
 ## 1. File Size & Modularity Constraints
 * **Line Limit:** Every source code file MUST be strictly **under 400 lines of code**.
 * **Package Structure:**
-  - **`core/`:** Configuration loading (`config_manager.py`), logging (`logger.py`), models (`models.py`), scenario persistence (`scenario_manager.py`), and discrete tick physics (`simulation_engine.py`).
-  - **`algorithms/`:** Standalone pathfinding and deconfliction solvers (each algorithm in its own dedicated file: `bfs.py`, `dfs.py`, `dijkstra.py`, `floyd_warshall.py`, `cnf_csp.py`, `greedy.py`, `priority_edf.py`, `dynamic_reroute.py`).
-  - **`generators/`:** Procedural topology and train manifest generators (`map_generator.py`).
-  - **`ui/`:** View presentation (`ui_views.py`), GUI widget hierarchy (`ui_widgets.py`), and event handlers (`event_handler.py`).
+  - **`core/`:** Configuration, logging, network, physics, models, map format, engine, replay and validator.
+  - **`algorithms/`:** Pathfinders and schedulers, one per file, plus bookings and journey search.
+  - **`analysis/`:** Delay studies, optimisers and validation against recorded data.
+  - **`tools/`:** Command-line programs only; logic belongs in the packages above.
+  - **`importers/`, `generators/`, `ui/`:** Data import, random networks and the interface.
+* **Tests:** Every function and class is exercised from `tests/` (`python tests/check_coverage.py`). Tests never write into `data/`.
 
 ---
 
@@ -29,4 +31,4 @@ This document establishes the safety baseline, coding standards, and architectur
 
 ## 4. Documentation & Automated Mapping
 * **Inline Documentation:** Every class, method, and function must include clean docstrings with type annotations.
-* **Automated Sync:** Whenever files or functions are added or modified, run `python scripts/parse_functions.py` to regenerate `functions.md`.
+* **Automated Sync:** Whenever files or functions are added or modified, run `python scripts/parse_functions.py` (local script, not in the repository) to regenerate `functions.md`.

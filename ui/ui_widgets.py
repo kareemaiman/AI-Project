@@ -22,7 +22,7 @@ class SimulatorUI:
         self.height = height
 
         self.btn_colors: List[Tuple[pygame_gui.elements.UIButton, Tuple[int, int, int]]] = []
-        self.setup_ui("CONFIG", "CSP", 1.0, "EGYPT")
+        self.setup_ui("CONFIG", "FIRST_FIT", 1.0, "EGYPT")
 
     def get_layout_metrics(self) -> Tuple[int, int, int, int]:
         """Calculates responsive layout metrics for the sidebar."""
@@ -81,8 +81,8 @@ class SimulatorUI:
         )
         self.input_y.set_text("300")
 
-        algo_opts = ["CSP", "GREEDY", "PRIORITY_EDF", "DYNAMIC_REROUTE"]
-        start_algo = algorithm_name.upper() if algorithm_name.upper() in algo_opts else "CSP"
+        algo_opts = ["FIRST_FIT", "GREEDY", "PRIORITY_EDF", "DYNAMIC_REROUTE"]
+        start_algo = algorithm_name.upper() if algorithm_name.upper() in algo_opts else "FIRST_FIT"
         self.drop_algo = pygame_gui.elements.UIDropDownMenu(
             options_list=algo_opts,
             starting_option=start_algo,
@@ -161,7 +161,7 @@ class SimulatorUI:
         self.input_troute = pygame_gui.elements.UITextEntryLine(
             relative_rect=pygame.Rect((panel_x + 15, 222), (content_w, 28)), manager=self.manager
         )
-        self.input_troute.set_text("Cairo Alexandria")
+        self.input_troute.set_text("Cairo, Alexandria")
 
         self.btn_add_train = pygame_gui.elements.UIButton(
             relative_rect=pygame.Rect((panel_x + 15, 258), (content_w, 34)),

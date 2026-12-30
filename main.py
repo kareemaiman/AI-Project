@@ -6,11 +6,11 @@ structured logging, modular UI, algorithms, and simulation lifecycle.
 """
 
 import sys
+from dataclasses import replace
 from typing import Dict, List, Optional, Tuple
 import pygame
 import pygame_gui
 
-from algorithms import ALGORITHM_REGISTRY
 from core.config_manager import ConfigManager
 from core.logger import get_logger, setup_logger
 from core.models import RailwayGraph, RouteConfig, ScheduleEvent, TrainAgent
@@ -61,7 +61,7 @@ class App:
         self.scenario_mgr = ScenarioManager("data/maps")
         self.ui_manager = pygame_gui.UIManager((self.width, self.height))
         self.ui = SimulatorUI(self.ui_manager, self.cfg, self.width, self.height)
-        self.graph = RailwayGraph(self.cfg.get("simulation", "speed_pixels_per_tick", 5.0))
+        self.graph = RailwayGraph(self.cfg.get("simulation", "default_speed_kmh", 100.0))
         self.engine = SimulationEngine(self.graph, self.cfg)
         self.map_handler = MapInteractionHandler()
 
@@ -71,8 +71,6 @@ class App:
         self.planned_events: List[ScheduleEvent] = []
         self.active_tab = "CONFIG"
         self.scenario_name = "EGYPT"
-        self.algorithm_list = list(ALGORITHM_REGISTRY.keys())
-        self.algo_idx = 0
         self.feedback_message = ""
         self.selected_train: Optional[int] = None
         self.train_list_rects: List[Tuple[pygame.Rect, int]] = []
@@ -97,8 +95,8 @@ class App:
 
     def load_scenario(self, name: str) -> None:
         """Loads a named scenario map from JSON."""
-        speed = self.cfg.get("simulation", "speed_pixels_per_tick", 5.0)
-        self.graph, self.train_route_configs, msg = self.scenario_mgr.load_scenario(name, speed=speed)
+        speed = self.cfg.get("simulation", "default_speed_kmh", 100.0)
+        self.graph, self.train_route_configs, msg = self.scenario_mgr.load_scenario(name, default_speed_kmh=speed)
         self.scenario_name = name.upper()
         self.engine.update_graph(self.graph)
         self.ui.btn_scenario.set_text(f"MAP: {self.scenario_name}")
@@ -115,14 +113,6 @@ class App:
             return
         curr_idx = scenarios.index(self.scenario_name) if self.scenario_name in scenarios else 0
         self.load_scenario(scenarios[(curr_idx + 1) % len(scenarios)])
-
-    def cycle_algorithm(self) -> None:
-        """Cycles to next deconfliction algorithm."""
-        self.algo_idx = (self.algo_idx + 1) % len(self.algorithm_list)
-        algo_name = self.algorithm_list[self.algo_idx]
-        self.engine.set_algorithm(algo_name)
-        self.ui.btn_algo.set_text(f"ALGO: {algo_name}")
-        self.feedback_message = f"Selected {algo_name}."
 
     def generate_random_network(self) -> None:
         """Procedurally generates a connected random railway topology."""
@@ -150,13 +140,22 @@ class App:
             c_vals = tuple(min(255, max(0, int(c))) for c in c_str)
             if len(c_vals) != 3:
                 c_vals = (255, 70, 70)
-            route = [n for n in self.ui.input_troute.get_text().strip().split() if self.graph.has_station(n)]
+            route, unknown = self.graph.parse_route(self.ui.input_troute.get_text())
+            if unknown:
+                self.feedback_message = f"Unknown station: {' '.join(unknown)}"
+                return
             if len(route) < 2:
                 self.feedback_message = "Error: Route needs >= 2 valid stations."
                 return
-            delay = max(0, int(self.ui.input_tstart.get_text().strip()))
+            delay = max(0, int(self.ui.input_tstart.get_text().strip())) * 60  # Typed in minutes
             priority = max(1, min(3, int(self.ui.input_tpriority.get_text().strip())))
-            self.train_route_configs[tid] = RouteConfig(tid, route, c_vals, delay, priority)
+            old = self.train_route_configs.get(tid)
+            new = RouteConfig(tid, route, c_vals, delay, priority)
+            if old:  # The form does not edit performance or timetable, so keep them
+                new = replace(old, stops=route, color=c_vals, start_delay=delay, priority=priority)
+                if route != old.stops:  # Timetable entries refer to the old stops
+                    new = replace(new, calls={}, connections=[])
+            self.train_route_configs[tid] = new
             self.table_dirty = True
             self.feedback_message = f"Train #{tid} registered."
         except ValueError:
@@ -178,6 +177,11 @@ class App:
             if self.engine.start(self.train_route_configs, self.train_agents, self.planned_events):
                 self.ui.btn_run.set_text("STOP SIMULATION")
                 self.table_dirty = True
+                if self.engine.unroutable_trains:
+                    ids = ", ".join(f"#{t}" for t in sorted(self.engine.unroutable_trains))
+                    self.feedback_message = f"No route for train {ids}."
+                if self.engine.violations:
+                    self.feedback_message = f"Schedule check: {len(self.engine.violations)} errors (see log)."
             else:
                 self.feedback_message = "Add train manifests first."
         else:
@@ -206,7 +210,7 @@ class App:
                 if event.ui_element == self.ui.drop_stops:
                     if event.text != "Select Station":
                         curr = self.ui.input_troute.get_text().strip()
-                        self.ui.input_troute.set_text(f"{curr} {event.text}".strip())
+                        self.ui.input_troute.set_text(f"{curr}, {event.text}" if curr else event.text)
                 elif event.ui_element == self.ui.drop_algo:
                     self.engine.set_algorithm(event.text)
                     self.feedback_message = f"Selected {event.text}."
@@ -249,9 +253,9 @@ class App:
                         self.selected_train = tid
                         self.ui.input_tid.set_text(str(tid))
                         self.ui.input_tcolor.set_text(f"{cfg.color[0]} {cfg.color[1]} {cfg.color[2]}")
-                        self.ui.input_tstart.set_text(str(cfg.start_delay))
+                        self.ui.input_tstart.set_text(str(cfg.start_delay // 60))
                         self.ui.input_tpriority.set_text(str(cfg.priority))
-                        self.ui.input_troute.set_text(" ".join(cfg.stops))
+                        self.ui.input_troute.set_text(", ".join(cfg.stops))
                     return
 
         if event.pos[0] < self.width - panel_w:
@@ -303,9 +307,9 @@ class App:
         if self.active_tab == "CONFIG":
             draw_tab_config(self.screen, panel_x, content_w, self.header_font, self.font, self.status_font, self.engine.sim_speed, self.feedback_message, self.cfg)
         elif self.active_tab == "SCHEDULES":
-            draw_tab_schedules(self.screen, panel_x, content_w, self.header_font, self.font, self.status_font, self.train_route_configs, self.train_list_rects, self.selected_train, self.cfg)
+            draw_tab_schedules(self.screen, panel_x, content_w, self.header_font, self.font, self.status_font, self.train_route_configs, self.train_list_rects, self.selected_train, self.feedback_message, self.cfg)
         elif self.active_tab == "STATS":
-            draw_tab_stats(self.screen, panel_x, content_w, self.header_font, self.font, self.status_font, self.engine.total_scheduling_time, self.engine.scheduling_ops, self.engine.total_collisions_avoided, self.train_agents, self.height, self.cfg)
+            draw_tab_stats(self.screen, panel_x, content_w, self.header_font, self.font, self.status_font, self.engine.total_scheduling_time, self.engine.scheduling_ops, self.engine.total_departure_retries, self.train_agents, self.height, self.cfg)
         elif self.active_tab == "TABLE":
             if self.table_dirty or self.table_surface is None:
                 self.table_surface = render_gantt_surface(self.graph, self.planned_events, self.status_font, content_w, self.cfg)
@@ -331,7 +335,10 @@ class App:
                 if self.engine.speed_accumulator > max_speed:
                     self.engine.speed_accumulator = max_speed
                 while self.engine.speed_accumulator >= 1.0:
-                    self.engine.update_tick(self.train_agents, self.train_route_configs)
+                    self.engine.update_tick(
+                        self.train_agents, self.train_route_configs,
+                        self.cfg.get("simulation", "seconds_per_frame", 60)
+                    )
                     self.engine.speed_accumulator -= 1.0
 
             self.draw()

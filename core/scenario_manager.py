@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 from core.logger import get_logger
 from core.models import RailwayGraph, RouteConfig
+from core.scenario_format import graph_from_dict, scenario_to_dict, trains_from_dict
 
 
 class ScenarioManager:
@@ -41,14 +42,14 @@ class ScenarioManager:
     def load_scenario(
         self,
         name: str,
-        speed: float = 5.0
+        default_speed_kmh: float = 100.0
     ) -> Tuple[RailwayGraph, Dict[int, RouteConfig], str]:
         """
         Loads a railway graph and train manifest from a named JSON map file.
 
         Args:
             name: Scenario key or file stem (e.g. 'EGYPT', 'HUB').
-            speed: Simulation traversal speed for track weight computation.
+            default_speed_kmh: Speed limit for tracks that do not set one.
 
         Returns:
             Tuple: (Configured RailwayGraph, Dict of RouteConfig, Status message)
@@ -61,40 +62,20 @@ class ScenarioManager:
                 key = next(iter(self.available_scenarios.keys()))
                 logger.warning(f"Scenario '{name}' not found. Defaulting to '{key}'.")
             else:
-                return RailwayGraph(speed), {}, "No maps found."
+                return RailwayGraph(default_speed_kmh), {}, "No maps found."
 
         target_file = self.available_scenarios[key]
-        graph = RailwayGraph(speed)
-        trains: Dict[int, RouteConfig] = {}
-
         try:
             with open(target_file, "r", encoding="utf-8") as f:
                 data = json.load(f)
-
-            # 1. Parse stations
-            for s in data.get("stations", []):
-                graph.add_station(s["name"], int(s["x"]), int(s["y"]))
-
-            # 2. Parse track segments
-            for u, v in data.get("tracks", []):
-                graph.add_track(u, v)
-
-            # 3. Parse train manifest
-            for t in data.get("trains", []):
-                tid = int(t["id"])
-                stops = [s for s in t.get("stops", []) if graph.has_station(s)]
-                color = tuple(t.get("color", [255, 70, 70]))
-                delay = max(0, int(t.get("start_delay", 0)))
-                priority = int(t.get("priority", 2))
-                if len(stops) >= 2:
-                    trains[tid] = RouteConfig(tid, stops, color, delay, priority)
-
+            graph = graph_from_dict(data, default_speed_kmh)
+            trains = trains_from_dict(data, graph)
             logger.info(f"Loaded scenario '{key}' ({len(graph.cached_pos)} stations, {len(trains)} trains).")
             return graph, trains, f"Loaded {key}"
 
         except Exception as e:
             logger.error(f"Failed to load scenario from {target_file}: {e}")
-            return RailwayGraph(speed), {}, f"Error loading {key}: {e}"
+            return RailwayGraph(default_speed_kmh), {}, f"Error loading {key}: {e}"
 
     def save_scenario(
         self,
@@ -122,22 +103,7 @@ class ScenarioManager:
 
         file_path = self.maps_dir / f"{safe_name}.json"
 
-        payload = {
-            "name": name.strip(),
-            "description": description,
-            "stations": [{"name": n, "x": pos[0], "y": pos[1]} for n, pos in graph.cached_pos.items()],
-            "tracks": graph.get_all_edges(),
-            "trains": [
-                {
-                    "id": cfg.train_id,
-                    "stops": cfg.stops,
-                    "color": list(cfg.color),
-                    "start_delay": cfg.start_delay,
-                    "priority": cfg.priority
-                }
-                for cfg in trains.values()
-            ]
-        }
+        payload = scenario_to_dict(name.strip(), description, graph, trains)
 
         try:
             with open(file_path, "w", encoding="utf-8") as f:
