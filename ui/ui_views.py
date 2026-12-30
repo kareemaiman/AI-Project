@@ -57,6 +57,9 @@ def draw_map(
 
     # 2. Moving Trains
     for _, agent in train_agents.items():
+        if not agent.on_network:
+            continue
+
         if agent.current_event and agent.status == "MOVING":
             p1 = to_screen_fn(*graph.get_pos(agent.current_event.source))
             p2 = to_screen_fn(*graph.get_pos(agent.current_event.target))
@@ -131,6 +134,7 @@ def draw_tab_schedules(
     train_route_configs: Dict[int, RouteConfig],
     train_list_rects: List[Tuple[pygame.Rect, int]],
     selected_train: Optional[int],
+    feedback_message: str,
     cfg: ConfigManager
 ) -> None:
     """Renders the SCHEDULES tab train manifest list, priority tag, and controls."""
@@ -144,16 +148,19 @@ def draw_tab_schedules(
     surface.blit(header_font.render("Train Fleet Manifest", True, text_col), (panel_x + 15, 48))
     surface.blit(font.render("ID:", True, text_col), (panel_x + 15, 70))
     surface.blit(font.render("Color:", True, text_col), (panel_x + 15 + col1_w + 6, 70))
-    surface.blit(font.render("Delay:", True, text_col), (panel_x + 15 + col1_w + col2_w + 12, 70))
+    surface.blit(font.render("Delay (min):", True, text_col), (panel_x + 15 + col1_w + col2_w + 12, 70))
     surface.blit(font.render("Pri:", True, text_col), (panel_x + 15 + col1_w + col2_w + col3_w + 18, 70))
 
     surface.blit(status_font.render("Add Stop from Network:", True, muted_col), (panel_x + 15, 148))
-    surface.blit(status_font.render("Route Stops Sequence:", True, muted_col), (panel_x + 15, 202))
+    surface.blit(status_font.render("Route Stops (comma-separated):", True, muted_col), (panel_x + 15, 202))
 
-    surface.blit(header_font.render("Active Fleet Manifests:", True, text_col), (panel_x + 15, 336))
+    if feedback_message:
+        surface.blit(status_font.render(feedback_message, True, cfg.get_color("status_waiting")), (panel_x + 15, 332))
+
+    surface.blit(header_font.render("Active Fleet Manifests:", True, text_col), (panel_x + 15, 354))
 
     train_list_rects.clear()
-    list_y = 360
+    list_y = 378
     for tid, tcfg in sorted(train_route_configs.items()):
         is_sel = (selected_train == tid)
         rect = pygame.Rect(panel_x + 15, list_y, content_w, 26)
@@ -254,10 +261,14 @@ def render_gantt_surface(
         # Event occupancy segments
         for evt in events:
             if (evt.source == u and evt.target == v) or (evt.source == v and evt.target == u):
-                x1 = int(track_col_w + (evt.start_time % 1440) / 1440.0 * timeline_w)
-                x2 = int(track_col_w + (evt.end_time % 1440) / 1440.0 * timeline_w)
-                if x2 > x1:
-                    pygame.draw.rect(surf, evt.color, (x1, y + 5, max(2, x2 - x1), row_h - 10), border_radius=2)
+                start = evt.start_time % 86400
+                end = start + evt.end_time - evt.start_time
+                # A run over midnight is drawn as two pieces
+                for a, b in ((start, min(end, 86400)), (0, end - 86400)):
+                    if b > a:
+                        x1 = int(track_col_w + a / 86400.0 * timeline_w)
+                        x2 = int(track_col_w + b / 86400.0 * timeline_w)
+                        pygame.draw.rect(surf, evt.color, (x1, y + 5, max(2, x2 - x1), row_h - 10), border_radius=2)
 
     return surf
 
@@ -287,7 +298,7 @@ def draw_tab_table(
         # Timeline Cursor
         track_col_w = max(80, int(content_w * 0.28))
         timeline_w = content_w - track_col_w - 10
-        cur_x = panel_x + 15 + int(track_col_w + (sim_time % 1440) / 1440.0 * timeline_w)
+        cur_x = panel_x + 15 + int(track_col_w + (sim_time % 86400) / 86400.0 * timeline_w)
         pygame.draw.line(surface, (255, 75, 75), (cur_x, 96), (cur_x, height - 24), 2)
 
 
@@ -299,7 +310,6 @@ def draw_overlay_info(
 ) -> None:
     """Renders the top HUD simulation clock."""
     text_col = cfg.get_color("text")
-    hrs = (sim_time // 60) % 24
-    mins = sim_time % 60
-    clock_str = f"SIMULATION TIME: {hrs:02d}:{mins:02d} (Tick {sim_time})"
+    days, seconds = divmod(sim_time, 86400)
+    clock_str = f"SIMULATION TIME: Day {days + 1}  {seconds // 3600:02d}:{seconds % 3600 // 60:02d}"
     surface.blit(header_font.render(clock_str, True, text_col), (20, 20))

@@ -8,12 +8,15 @@
     "target_fps": 60
   },
   "simulation": {
-    "speed_pixels_per_tick": 5.0,
-    "default_safety_margin_ticks": 15.0,
-    "station_dwell_ticks": 5,
-    "cleanup_interval_ticks": 500,
-    "loop_restart_delay_ticks": 100,
-    "day_window_minutes": 1440,
+    "default_speed_kmh": 100.0,
+    "default_safety_margin_seconds": 180,
+    "station_dwell_seconds": 120,
+    "default_platforms": 2,
+    "cleanup_interval_seconds": 3600,
+    "loop_restart_delay_seconds": 1800,
+    "day_window_seconds": 86400,
+    "delayed_status_seconds": 900,
+    "seconds_per_frame": 60,
     "max_speed_multiplier": 10.0,
     "default_speed_multiplier": 1.0,
     "grid_size_pixels": 40

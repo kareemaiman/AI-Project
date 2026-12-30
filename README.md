@@ -33,6 +33,14 @@ An interactive, multi-agent railway simulation, network topology designer, and A
 
 ## ✨ Key Features
 
+- **Station Capacity & Deadlock Avoidance:**
+  - Each station holds a limited number of trains: `default_platforms` in [`data/config.json`](data/config.json), or a per-station `"platforms"` value in a map file.
+  - A train books its whole journey, track and platforms, before it moves, so it can never get stuck holding a platform. Before departing and after arriving it is off the network.
+  - Trains are booked one at a time and earlier bookings are never moved, so waits are not optimal.
+- **Real Units:**
+  - Time is counted in seconds and every track has a length and a speed limit. Run time is length divided by the lower of the track limit and the train's top speed. Acceleration and braking are not modelled.
+  - In map files, a track is either `["A", "B"]` or `{"from": "A", "to": "B", "length_km": 208, "speed_kmh": 120}`. Trains take `"start_delay_min"` and an optional `"max_speed_kmh"`.
+  - Tracks without a length use the drawing distance times the map's `"km_per_unit"` (default 1.0), and tracks without a limit use `default_speed_kmh`. **The shipped maps have no real lengths, so their timings are placeholders.**
 - **Data-Driven Architecture:**
   - **Zero Hardcoded Values:** All colors, layout dimensions, simulation speed multipliers, safety headways, and typography reside in [`data/config.json`](data/config.json).
   - **JSON Map Engine:** All maps are stored in `data/maps/*.json`. Dropping any new JSON map into the directory instantly makes it available in the simulator.
@@ -51,7 +59,7 @@ An interactive, multi-agent railway simulation, network topology designer, and A
 - **Procedural Random Map Generator:**
   - Generates guaranteed-connected railway graphs using Prim's MST with alternative cross-tracks and procedural multi-stop train fleets with assigned priorities (`1=Express`, `2=Standard`, `3=Freight`).
 - **24-Hour Gantt Chart (Track Usage Table):**
-  - High-performance cached visualization of track occupancy across a 24-hour cycle (`1440` simulation minutes) with seamless day-boundary wrapping.
+  - High-performance cached visualization of track occupancy across a 24-hour cycle (`86400` simulation seconds) with day-boundary wrapping.
 - **Structured Logging & Graceful Error Recovery:**
   - Rotating file logger (`smart_rail.log`) capturing system events, exceptions, and diagnostics.
   - Automatic fallback defaults on corrupted JSON files without crashing.
@@ -70,9 +78,11 @@ ai project/
 │   ├── logger.py                 # Structured rotating logger (smart_rail.log)
 │   ├── models.py                 # RailwayGraph, TrainAgent, RouteConfig, ScheduleEvent
 │   ├── scenario_manager.py       # JSON map loader, dynamic scanner & map exporter
+│   ├── schedule_validator.py     # Independent checker for finished schedules
 │   └── simulation_engine.py      # Discrete tick loop, multi-agent stepping & metrics
 ├── algorithms/
 │   ├── base.py                   # Base interface & spatial-temporal reservation table
+│   ├── route_search.py           # Whole-journey search under track and platform limits
 │   ├── bfs.py                    # Breadth-First Search (minimum station hops)
 │   ├── dfs.py                    # Depth-First Search (deep route exploration)
 │   ├── dijkstra.py               # Dijkstra shortest path (time-optimal)
@@ -99,8 +109,10 @@ ai project/
 │   ├── parse_functions.py        # AST docstring parser regenerating functions.md
 │   ├── capture_screenshots.py    # Headless screenshot rendering pipeline
 │   └── generate_pdf_report.py    # ReportLab academic PDF report generator
-├── main.py                       # Top-level application controller (< 350 lines)
-├── test_suite.py                 # 6 automated unit & integration test suites
+├── main.py                       # Top-level application controller (< 400 lines)
+├── check_schedules.py            # Command-line schedule validation across all maps
+├── test_capacity.py              # Platform capacity & deadlock tests
+├── test_suite.py                 # 15 automated unit & integration test suites
 └── requirements.txt              # Package dependencies
 ```
 
@@ -128,6 +140,13 @@ python main.py
 ### 4. Run Test Suite
 ```bash
 python test_suite.py
+python test_capacity.py
+```
+
+### 5. Check Schedules
+Plans every map with every algorithm and re-checks the result with an independent validator:
+```bash
+python check_schedules.py --days 7
 ```
 
 ---
@@ -145,7 +164,7 @@ python test_suite.py
 | **Generate Random Map** | Click **GENERATE RANDOM MAP** in **CONFIG** tab |
 | **Save Custom Map** | Click **SAVE MAP JSON** in **CONFIG** tab |
 | **Cycle Algorithms** | Click **ALGO** button in **CONFIG** tab (`CSP`, `GREEDY`, `PRIORITY_EDF`, `DYNAMIC_REROUTE`) |
-| **Add / Update Train** | Configure ID, Color, Start Delay, Priority (1-3), and Stops in **SCHED** tab, then click **ADD / UPDATE TRAIN** |
+| **Add / Update Train** | Configure ID, Color, Start Delay (minutes), Priority (1-3), and comma-separated Stops in **SCHED** tab, then click **ADD / UPDATE TRAIN** |
 | **Start / Stop Simulation** | Click **START SIMULATION** / **STOP SIMULATION** |
 | **Scroll Gantt Chart** | Mouse Wheel Up/Down while **TABLE** tab is active |
 

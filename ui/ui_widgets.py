@@ -161,7 +161,7 @@ class SimulatorUI:
         self.input_troute = pygame_gui.elements.UITextEntryLine(
             relative_rect=pygame.Rect((panel_x + 15, 222), (content_w, 28)), manager=self.manager
         )
-        self.input_troute.set_text("Cairo Alexandria")
+        self.input_troute.set_text("Cairo, Alexandria")
 
         self.btn_add_train = pygame_gui.elements.UIButton(
             relative_rect=pygame.Rect((panel_x + 15, 258), (content_w, 34)),

@@ -150,7 +150,7 @@ def generate_random_trains(graph: RailwayGraph, count: int = 6) -> Dict[int, Rou
             train_id=i,
             stops=route,
             color=color,
-            start_delay=(i - 1) * 20,
+            start_delay=(i - 1) * 20 * 60,
             priority=priority
         )
 

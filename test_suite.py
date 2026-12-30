@@ -16,10 +16,13 @@ from algorithms import (
 )
 from algorithms.floyd_warshall import reconstruct_floyd_path
 from core.config_manager import ConfigManager
-from core.models import RailwayGraph, RouteConfig
+from check_schedules import run_and_validate
+from core.models import RailwayGraph, RouteConfig, ScheduleEvent
+from core.schedule_validator import validate_schedule
 from core.scenario_manager import ScenarioManager
 from core.simulation_engine import SimulationEngine
 from generators.map_generator import generate_random_map, generate_random_trains
+from main import App
 from ui.ui_widgets import SimulatorUI
 import pygame
 import pygame_gui
@@ -84,7 +87,7 @@ def test_pathfinding_algorithms():
     assert p_dijkstra == ["A", "B", "C"]
 
     dist_mat, next_mat = floyd_warshall_all_pairs(g)
-    assert dist_mat[("A", "B")] == 20.0
+    assert dist_mat[("A", "B")] == 3600  # 100 km at 100 km/h
     p_floyd = reconstruct_floyd_path(next_mat, "A", "C")
     assert p_floyd == ["A", "B", "C"]
     print("[PASS] test_pathfinding_algorithms (BFS, DFS, Dijkstra, Floyd-Warshall)")
@@ -200,6 +203,174 @@ def test_multi_algorithm_stress_matrix():
     print("[PASS] test_multi_algorithm_stress_matrix (12 scenario-algorithm matrix combinations)")
 
 
+def assert_continuous(events, stops):
+    """Checks that events form one unbroken, time-ordered journey from first stop to last."""
+    assert events, "Expected a schedule but got none"
+    assert events[0].source == stops[0] and events[-1].target == stops[-1]
+    for prev, nxt in zip(events, events[1:]):
+        assert prev.target == nxt.source, f"Train jumped from {prev.target} to {nxt.source}"
+        assert nxt.start_time >= prev.end_time
+
+
+def test_congested_track_is_never_skipped():
+    g = RailwayGraph()
+    for i, name in enumerate("ABC"):
+        g.add_station(name, i * 500, 0)
+    g.add_track("A", "B")
+    g.add_track("B", "C")
+
+    for name, solver_cls in ALGORITHM_REGISTRY.items():
+        s = solver_cls(g, safety_margin=180.0)
+        for tid in range(60):  # Books A-B solid for longer than the old search limits
+            s.schedule_route(tid, ["A", "B"], (0, 0, 0), 0)
+        events, _, _ = s.schedule_route(99, ["A", "C"], (0, 0, 0), 0)
+        assert [(e.source, e.target) for e in events] == [("A", "B"), ("B", "C")], name
+        assert_continuous(events, ["A", "C"])
+    print("[PASS] test_congested_track_is_never_skipped")
+
+
+def test_unreachable_stop_rejects_whole_route():
+    g = RailwayGraph()
+    for i, name in enumerate("ABCD"):
+        g.add_station(name, i * 100, 0)
+    g.add_track("A", "B")
+    g.add_track("C", "D")
+
+    for name, solver_cls in ALGORITHM_REGISTRY.items():
+        s = solver_cls(g, safety_margin=180.0)
+        events, _, _ = s.schedule_route(1, ["A", "B", "C", "D"], (0, 0, 0), 0)
+        assert events == [], f"[{name}] Scheduled a route with a missing link"
+        assert not s.table.reservations, f"[{name}] Rejected route left track reserved"
+
+        engine = SimulationEngine(g, ConfigManager("data/config.json"))
+        engine.set_algorithm(name)
+        agents = {}
+        trains = {
+            1: RouteConfig(1, ["A", "B", "C", "D"], (0, 0, 0)),
+            2: RouteConfig(2, ["A", "B"], (0, 0, 0)),
+        }
+        engine.start(trains, agents, [])
+        ops = engine.scheduling_ops
+        for _ in range(20):
+            engine.update_tick(agents, trains)
+        assert engine.unroutable_trains == {1}
+        assert engine.scheduling_ops == ops, "Unroutable train was replanned every tick"
+        assert agents[1].visual_pos == g.get_pos("A")
+    print("[PASS] test_unreachable_stop_rejects_whole_route")
+
+
+def test_priority_edf_plans_express_first():
+    g = RailwayGraph()
+    g.add_station("A", 0, 0)
+    g.add_station("B", 500, 0)
+    g.add_track("A", "B")
+    trains = {  # Deliberately listed lowest priority first
+        1: RouteConfig(1, ["A", "B"], (0, 0, 0), 0, 3),
+        2: RouteConfig(2, ["A", "B"], (0, 0, 0), 0, 2),
+        3: RouteConfig(3, ["A", "B"], (0, 0, 0), 0, 1),
+    }
+
+    def first_departures(algo):
+        engine = SimulationEngine(g, ConfigManager("data/config.json"))
+        engine.set_algorithm(algo)
+        agents = {}
+        engine.start(trains, agents, [])
+        assert list(agents) == [1, 2, 3], "Planning order must not reorder the train list"
+        return {tid: a.schedule_queue[0].start_time for tid, a in agents.items()}
+
+    edf = first_departures("PRIORITY_EDF")
+    assert edf[3] == 0
+    assert edf[3] < edf[2] < edf[1], edf
+
+    # The other solvers stay first-come-first-served baselines
+    assert first_departures("CSP")[1] == 0
+    print("[PASS] test_priority_edf_plans_express_first")
+
+
+def test_route_text_with_spaces_in_names():
+    g = RailwayGraph()
+    for i, name in enumerate(["Cairo", "Port Said", "Port", "Beni Suef"]):
+        g.add_station(name, i * 100, 0)
+
+    assert g.parse_route("Port Said, Cairo, Beni Suef") == (["Port Said", "Cairo", "Beni Suef"], [])
+    assert g.parse_route("Port Said Cairo Beni Suef") == (["Port Said", "Cairo", "Beni Suef"], [])
+    assert g.parse_route("Port, Cairo,") == (["Port", "Cairo"], [])
+    assert g.parse_route("Cairo, Atlantis, Port Said") == (["Cairo", "Port Said"], ["Atlantis"])
+    assert g.parse_route("  ") == ([], [])
+    print("[PASS] test_route_text_with_spaces_in_names")
+
+
+def test_train_form_keeps_spaced_stations():
+    app = App()
+    original = list(app.train_route_configs[103].stops)
+    assert "Port Said" in original
+
+    # Select train 103 in the list, then save it unchanged
+    app.active_tab = "SCHEDULES"
+    app.train_list_rects = [(pygame.Rect(0, 0, 10, 10), 103)]
+    click = pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=(5, 5), button=1)
+    app._handle_mouse_down(click, 360)
+    app.add_custom_train()
+    assert app.train_route_configs[103].stops == original
+
+    # Append a stop from the dropdown
+    pygame.event.clear()
+    pygame.event.post(pygame.event.Event(
+        pygame_gui.UI_DROP_DOWN_MENU_CHANGED, ui_element=app.ui.drop_stops, text="Beni Suef"))
+    app.handle_events()
+    app.add_custom_train()
+    assert app.train_route_configs[103].stops == original + ["Beni Suef"]
+
+    # A typo is reported and leaves the saved train alone
+    app.ui.input_troute.set_text("Cairo, Atlantis, Suez")
+    app.add_custom_train()
+    assert "Atlantis" in app.feedback_message
+    assert app.train_route_configs[103].stops == original + ["Beni Suef"]
+    pygame.quit()
+    print("[PASS] test_train_form_keeps_spaced_stations")
+
+
+def test_validator_catches_broken_schedules():
+    g = RailwayGraph()
+    for i, name in enumerate("ABC"):
+        g.add_station(name, i * 100, 0)
+    g.add_track("A", "B")
+    g.add_track("B", "C")
+    trains = {1: RouteConfig(1, ["A", "B", "C"], (0, 0, 0))}
+
+    def check(events, manifests=trains):
+        return validate_schedule(g, manifests, events, min_headway=180, dwell=120).violations
+
+    def evt(tid, a, b, start, end):
+        return ScheduleEvent(tid, a, b, start, end)
+
+    good = [evt(1, "A", "B", 0, 3600), evt(1, "B", "C", 3720, 7320)]
+    assert check(good) == []
+    assert any("no schedule" in v for v in check([]))
+    assert any("never reaches C" in v for v in check(good[:1]))
+    assert any("trip does not start" in v for v in check(good[1:]))
+    assert any("departs before 3720" in v for v in check([good[0], evt(1, "B", "C", 3601, 7201)]))
+    assert any("faster than" in v for v in check([good[0], evt(1, "B", "C", 3720, 4000)]))
+    assert any("no such track" in v for v in check([evt(1, "A", "C", 0, 7200)]))
+    assert any("jumped from B" in v for v in check([good[0], evt(1, "A", "B", 7320, 10920)]))
+
+    two = {**trains, 2: RouteConfig(2, ["C", "B"], (0, 0, 0))}
+    assert any("too close" in v for v in check(good + [evt(2, "C", "B", 7499, 11099)], two))
+    assert check(good + [evt(2, "C", "B", 7500, 11100)], two) == []
+    print("[PASS] test_validator_catches_broken_schedules")
+
+
+def test_all_schedulers_pass_validation():
+    cfg = ConfigManager("data/config.json")
+    sm = ScenarioManager("data/maps")
+    for scenario in ["EGYPT", "HUB", "LONDON"]:
+        g, trains, _ = sm.load_scenario(scenario)
+        for algo in ALGORITHM_REGISTRY:
+            report = run_and_validate(g, trains, algo, cfg, days=3)
+            assert report.ok, f"{scenario}/{algo}: {report.violations[:3]}"
+    print("[PASS] test_all_schedulers_pass_validation")
+
+
 if __name__ == "__main__":
     test_config_manager()
     test_scenario_manager_and_json_save()
@@ -209,6 +380,13 @@ if __name__ == "__main__":
     test_simulation_engine_lifecycle()
     test_responsive_ui_metrics()
     test_multi_algorithm_stress_matrix()
+    test_congested_track_is_never_skipped()
+    test_unreachable_stop_rejects_whole_route()
+    test_priority_edf_plans_express_first()
+    test_route_text_with_spaces_in_names()
+    test_train_form_keeps_spaced_stations()
+    test_validator_catches_broken_schedules()
+    test_all_schedulers_pass_validation()
     print("=======================================================")
-    print("ALL 8 COMPREHENSIVE TEST SUITES PASSED (100%)")
+    print("ALL 15 COMPREHENSIVE TEST SUITES PASSED (100%)")
     print("=======================================================")

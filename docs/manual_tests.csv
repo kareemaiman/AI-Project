@@ -5,7 +5,7 @@ TC-003,Editor,Station Creation,CONFIG tab active,"Enter Station Name 'Giza', X '
 TC-004,Editor,Track Creation,CONFIG tab active,"Click station A then click station B",Bi-directional track segment line renders between stations,PASSED
 TC-005,Editor,Station Deletion,CONFIG tab active,"Right-click an existing station node",Station and all attached track segments are cleanly removed,PASSED
 TC-006,Editor,Track Deletion,CONFIG tab active,"Right-click an existing track line",Track segment is cleanly removed from graph model,PASSED
-TC-007,Schedule_Management,Add Custom Train,SCHED tab active,"Enter ID '201', select stops 'Cairo Alexandria', click ADD / UPDATE TRAIN",Train appears in manifest list with correct color and stops,PASSED
+TC-007,Schedule_Management,Add Custom Train,SCHED tab active,"Enter ID '201', select stops 'Cairo, Alexandria', click ADD / UPDATE TRAIN",Train appears in manifest list with correct color and stops,PASSED
 TC-008,Schedule_Management,Delete Selected Train,SCHED tab active,"Click train in manifest list, click CLEAR SELECTED",Selected train is removed from manifest list without crash,PASSED
 TC-009,Schedule_Management,Safe Delete Without Selection,SCHED tab active,Click CLEAR SELECTED when no train is selected,Application displays warning/handles gracefully without KeyError crash,PASSED
 TC-010,Scenario_Management,Cycle JSON Maps,CONFIG tab active,"Click MAP button to cycle through all discovered JSON maps in data/maps/",Scenario topology and default train manifest reload smoothly from JSON,PASSED
