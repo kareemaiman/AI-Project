@@ -2,6 +2,7 @@
 Station platform capacity and deadlock tests.
 """
 
+import tempfile
 from algorithms import ALGORITHM_REGISTRY
 from core.config_manager import ConfigManager
 from core.simulation_engine import SimulationEngine
@@ -61,7 +62,7 @@ def test_second_platform_lets_a_train_wait_midway():
 
 def test_validator_reports_overfull_station():
     g = line("ABC", [1, 1, 1])
-    solver = ALGORITHM_REGISTRY["CSP"](g)
+    solver = ALGORITHM_REGISTRY["FIRST_FIT"](g)
     solver.default_platforms = 9
     g.platforms.clear()
     trains = {t: RouteConfig(t, stops, (0, 0, 0)) for t, stops in
@@ -71,12 +72,12 @@ def test_validator_reports_overfull_station():
         events += solver.schedule_route(tid, cfg.stops, cfg.color, 0)[0]
     g.platforms["B"] = 1
     report = validate_schedule(g, trains, events, 180, 120)
-    assert any("B holds 2 trains" in v for v in report.violations), report.violations
+    assert any("B has no track 1" in v for v in report.violations), report.violations
     print("[PASS] test_validator_reports_overfull_station")
 
 
-def test_platforms_survive_save_and_load(tmp_dir="data/maps"):
-    sm = ScenarioManager(tmp_dir)
+def test_platforms_survive_save_and_load():
+    sm = ScenarioManager(tempfile.mkdtemp())
     g = line("AB", [4, None])
     ok, _ = sm.save_scenario("platform_roundtrip", g, {})
     assert ok
@@ -115,7 +116,7 @@ def test_drawn_trains_never_exceed_platforms():
                         if agent.on_network and not leaving and agent.visual_pos == pos:
                             standing[name] = standing.get(name, 0) + 1
                 for name, count in standing.items():
-                    limit = engine.scheduler.capacity(name)
+                    limit = len(g.station_tracks(name, engine.scheduler.default_platforms))
                     assert count <= limit, f"{scenario}/{algo}: {count} drawn at {name} at {engine.sim_time}"
             assert hidden, "Off-network trains were never hidden"
     print("[PASS] test_drawn_trains_never_exceed_platforms")
@@ -131,14 +132,49 @@ def test_run_time_uses_length_and_speed_limits():
 
     for solver_cls in ALGORITHM_REGISTRY.values():
         solver = solver_cls(g)
-        solver.train_speeds[1] = 80
+        solver.profiles[1] = RouteConfig(1, ["A", "C"], (0, 0, 0), max_speed_kmh=80)
         events, _, _ = solver.schedule_route(1, ["A", "C"], (0, 0, 0), 0)
-        assert [e.end_time - e.start_time for e in events] == [2250, 9000], solver_cls.__name__
+        assert [e.end_time - e.start_time for e in events] == [2273, 9023], solver_cls.__name__  # +22 s each to start and stop
     print("[PASS] test_run_time_uses_length_and_speed_limits")
 
 
+def test_train_stops_or_passes_through():
+    g = line("ABC", [2, 2, 2])
+    for solver_cls in ALGORITHM_REGISTRY.values():
+        # Passing B costs nothing; stopping there costs braking, dwell and restarting
+        through, _, _ = solver_cls(g).schedule_route(1, ["A", "C"], (0, 0, 0), 0)
+        assert [e.end_time - e.start_time for e in through] == [7228, 7228]
+        assert through[1].start_time == through[0].end_time
+
+        calling, _, _ = solver_cls(g).schedule_route(1, ["A", "B", "C"], (0, 0, 0), 0)
+        assert [e.end_time - e.start_time for e in calling] == [7256, 7256]
+        assert calling[1].start_time == calling[0].end_time + 120
+    assert g.run_time("A", "B", 100, 0.5, 0.5) == 7256
+    g.add_track("A", "B", length_km=0.5)
+    assert g.run_time("A", "B", 100, 0.5, 0.5) == 64  # Too short to reach full speed
+    print("[PASS] test_train_stops_or_passes_through")
+
+
+def test_route_choice_uses_train_speed():
+    g = RailwayGraph()
+    for name, x, y in [("A", 0, 0), ("B", 100, 0), ("C", 200, 0), ("D", 100, 50)]:
+        g.add_station(name, x, y)
+    for u, v, km in [("A", "B", 100), ("B", "C", 100)]:
+        g.add_track(u, v, length_km=km, speed_kmh=250)  # Longer but fast
+    for u, v, km in [("A", "D", 70), ("D", "C", 70)]:
+        g.add_track(u, v, length_km=km, speed_kmh=100)  # Shorter but slow
+
+    for solver_cls in ALGORITHM_REGISTRY.values():
+        for top, via in [(None, "B"), (80, "D")]:
+            solver = solver_cls(g)
+            solver.profiles[1] = RouteConfig(1, ["A", "C"], (0, 0, 0), max_speed_kmh=top)
+            events, _, _ = solver.schedule_route(1, ["A", "C"], (0, 0, 0), 0)
+            assert events[0].target == via, f"{solver_cls.__name__} with top speed {top}"
+    print("[PASS] test_route_choice_uses_train_speed")
+
+
 def test_real_units_survive_save_and_load():
-    sm = ScenarioManager("data/maps")
+    sm = ScenarioManager(tempfile.mkdtemp())
     g = line("ABC", [2, 2, 2])
     g.km_per_unit = 1.5
     g.add_track("A", "B", length_km=12.5, speed_kmh=60)
@@ -155,13 +191,3 @@ def test_real_units_survive_save_and_load():
         (sm.maps_dir / "units_roundtrip.json").unlink()
     print("[PASS] test_real_units_survive_save_and_load")
 
-
-if __name__ == "__main__":
-    test_run_time_uses_length_and_speed_limits()
-    test_real_units_survive_save_and_load()
-    test_drawn_trains_never_exceed_platforms()
-    test_opposing_trains_on_single_platform_line()
-    test_second_platform_lets_a_train_wait_midway()
-    test_validator_reports_overfull_station()
-    test_platforms_survive_save_and_load()
-    print("ALL 7 CAPACITY TESTS PASSED")

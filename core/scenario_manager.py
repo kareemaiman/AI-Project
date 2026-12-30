@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 from core.logger import get_logger
 from core.models import RailwayGraph, RouteConfig
+from core.scenario_format import graph_from_dict, scenario_to_dict, trains_from_dict
 
 
 class ScenarioManager:
@@ -64,37 +65,11 @@ class ScenarioManager:
                 return RailwayGraph(default_speed_kmh), {}, "No maps found."
 
         target_file = self.available_scenarios[key]
-        graph = RailwayGraph(default_speed_kmh)
-        trains: Dict[int, RouteConfig] = {}
-
         try:
             with open(target_file, "r", encoding="utf-8") as f:
                 data = json.load(f)
-
-            graph.km_per_unit = float(data.get("km_per_unit", 1.0))
-
-            # 1. Parse stations
-            for s in data.get("stations", []):
-                graph.add_station(s["name"], int(s["x"]), int(s["y"]), s.get("platforms"))
-
-            # 2. Parse track segments
-            for track in data.get("tracks", []):
-                if isinstance(track, dict):
-                    graph.add_track(track["from"], track["to"], track.get("length_km"), track.get("speed_kmh"))
-                else:
-                    graph.add_track(*track)
-
-            # 3. Parse train manifest
-            for t in data.get("trains", []):
-                tid = int(t["id"])
-                stops = [s for s in t.get("stops", []) if graph.has_station(s)]
-                color = tuple(t.get("color", [255, 70, 70]))
-                # Minutes in map files ("start_delay" is the older key), seconds internally
-                delay = max(0, int(float(t.get("start_delay_min", t.get("start_delay", 0))) * 60))
-                priority = int(t.get("priority", 2))
-                if len(stops) >= 2:
-                    trains[tid] = RouteConfig(tid, stops, color, delay, priority, t.get("max_speed_kmh"))
-
+            graph = graph_from_dict(data, default_speed_kmh)
+            trains = trains_from_dict(data, graph)
             logger.info(f"Loaded scenario '{key}' ({len(graph.cached_pos)} stations, {len(trains)} trains).")
             return graph, trains, f"Loaded {key}"
 
@@ -128,31 +103,7 @@ class ScenarioManager:
 
         file_path = self.maps_dir / f"{safe_name}.json"
 
-        payload = {
-            "name": name.strip(),
-            "description": description,
-            "km_per_unit": graph.km_per_unit,
-            "stations": [
-                {"name": n, "x": pos[0], "y": pos[1],
-                 **({"platforms": graph.platforms[n]} if n in graph.platforms else {})}
-                for n, pos in graph.cached_pos.items()
-            ],
-            "tracks": [
-                {"from": u, "to": v, **given} if given else [u, v]
-                for u, v, given in graph.graph.edges(data="given")
-            ],
-            "trains": [
-                {
-                    "id": cfg.train_id,
-                    "stops": cfg.stops,
-                    "color": list(cfg.color),
-                    "start_delay_min": cfg.start_delay / 60,
-                    "priority": cfg.priority,
-                    **({"max_speed_kmh": cfg.max_speed_kmh} if cfg.max_speed_kmh else {})
-                }
-                for cfg in trains.values()
-            ]
-        }
+        payload = scenario_to_dict(name.strip(), description, graph, trains)
 
         try:
             with open(file_path, "w", encoding="utf-8") as f:

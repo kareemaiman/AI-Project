@@ -32,5 +32,5 @@ class GreedyScheduler(BaseScheduler):
         Returns:
             Tuple[List[ScheduleEvent], int, float]: (Events, Conflicts avoided count, Latency in ms)
         """
-        legs = [[path] for path in self.resolve_paths(stops)]
-        return self.book_journey(train_id, legs, color, start_time, self.step_delay, self.table.safety_margin)
+        legs = [[path] for path in self.resolve_paths(stops, train_id)]
+        return self.book_journey(train_id, stops, legs, color, start_time, self.step_delay, self.table.safety_margin)

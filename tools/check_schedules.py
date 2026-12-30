@@ -1,7 +1,7 @@
 """
 Command-line schedule check: plans every map with every algorithm and validates the result.
 
-Usage: python check_schedules.py [--days N]
+Usage: python -m tools.check_schedules [--days N]
 Exits with status 1 if any schedule breaks a rule.
 """
 
@@ -37,7 +37,8 @@ def run_and_validate(graph, trains, algorithm, cfg, days=1):
 
     return validate_schedule(
         graph, trains, booked, engine.scheduler.min_headway,
-        engine.scheduler.dwell, engine.scheduler.default_platforms
+        engine.scheduler.dwell, engine.scheduler.default_platforms,
+        engine.scheduler.acceleration, engine.scheduler.braking
     )
 
 
@@ -61,7 +62,6 @@ def main() -> int:
             failed = failed or not report.ok
             status = "OK  " if report.ok else "FAIL"
             print(f"{status} {name:<14} {algorithm:<16} events={report.events_checked:<6} "
-                  f"restart_jumps={report.restart_jumps:<4} "
                   f"peak_at_station={report.peak_station_occupancy}")
             for line in report.violations[:5]:
                 print(f"       {line}")

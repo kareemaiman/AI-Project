@@ -1,0 +1,1444 @@
+{
+  "name": "Cairo - Alexandria (OpenStreetMap)",
+  "description": "Network from OpenStreetMap, (c) OpenStreetMap contributors, ODbL, retrieved 2026-12-30. Unchecked: no speed limits are tagged, so 100 km/h is assumed; track counts are inferred; no trains or timetable.",
+  "stations": [
+    {
+      "name": "Abu Hummus",
+      "x": 356,
+      "y": 162
+    },
+    {
+      "name": "Abu Zaabal Al-Balad",
+      "x": 790,
+      "y": 566
+    },
+    {
+      "name": "Al Khanka",
+      "x": 794,
+      "y": 583
+    },
+    {
+      "name": "Al Manashi",
+      "x": 690,
+      "y": 602
+    },
+    {
+      "name": "Al Shin",
+      "x": 600,
+      "y": 198
+    },
+    {
+      "name": "Al Shuhada",
+      "x": 600,
+      "y": 402
+    },
+    {
+      "name": "Al Wardian",
+      "x": 595,
+      "y": 546
+    },
+    {
+      "name": "Al Zahria Station",
+      "x": 213,
+      "y": 93
+    },
+    {
+      "name": "Al-Bagur",
+      "x": 658,
+      "y": 477
+    },
+    {
+      "name": "Al-Farz Station",
+      "x": 753,
+      "y": 644
+    },
+    {
+      "name": "Al-Hadra",
+      "x": 198,
+      "y": 105
+    },
+    {
+      "name": "Al-Khatatba",
+      "x": 567,
+      "y": 513
+    },
+    {
+      "name": "Al-Mahalla Al-Kubra",
+      "x": 713,
+      "y": 218
+    },
+    {
+      "name": "Al-Mansura",
+      "x": 804,
+      "y": 181
+    },
+    {
+      "name": "Al-Metras",
+      "x": 174,
+      "y": 126
+    },
+    {
+      "name": "Al-Noqrashi",
+      "x": 219,
+      "y": 83
+    },
+    {
+      "name": "Al-Qasabi",
+      "x": 509,
+      "y": 76
+    },
+    {
+      "name": "Asafra Station",
+      "x": 231,
+      "y": 72
+    },
+    {
+      "name": "Ashmoun",
+      "x": 634,
+      "y": 542
+    },
+    {
+      "name": "Bakous",
+      "x": 215,
+      "y": 91
+    },
+    {
+      "name": "Banha",
+      "x": 718,
+      "y": 466
+    },
+    {
+      "name": "Bashteel",
+      "x": 719,
+      "y": 652
+    },
+    {
+      "name": "Bilqas",
+      "x": 790,
+      "y": 103
+    },
+    {
+      "name": "Birket Al-Saba",
+      "x": 675,
+      "y": 379
+    },
+    {
+      "name": "Damanhur",
+      "x": 422,
+      "y": 187
+    },
+    {
+      "name": "Desouk",
+      "x": 493,
+      "y": 140
+    },
+    {
+      "name": "Difrah",
+      "x": 655,
+      "y": 335
+    },
+    {
+      "name": "El Santa",
+      "x": 693,
+      "y": 333
+    },
+    {
+      "name": "El-Ma'addieh",
+      "x": 299,
+      "y": 74
+    },
+    {
+      "name": "El-Tabyah",
+      "x": 262,
+      "y": 68
+    },
+    {
+      "name": "El-Tarh",
+      "x": 280,
+      "y": 74
+    },
+    {
+      "name": "Fuwah",
+      "x": 456,
+      "y": 102
+    },
+    {
+      "name": "Gheprial",
+      "x": 217,
+      "y": 88
+    },
+    {
+      "name": "Idku",
+      "x": 352,
+      "y": 60
+    },
+    {
+      "name": "Imbaba",
+      "x": 733,
+      "y": 649
+    },
+    {
+      "name": "Ityai Al-Barud",
+      "x": 503,
+      "y": 260
+    },
+    {
+      "name": "Junction 10",
+      "x": 716,
+      "y": 461,
+      "junction": true
+    },
+    {
+      "name": "Junction 13",
+      "x": 735,
+      "y": 596,
+      "junction": true
+    },
+    {
+      "name": "Junction 15",
+      "x": 753,
+      "y": 643,
+      "junction": true
+    },
+    {
+      "name": "Junction 16",
+      "x": 749,
+      "y": 637,
+      "junction": true
+    },
+    {
+      "name": "Junction 17",
+      "x": 747,
+      "y": 654,
+      "junction": true
+    },
+    {
+      "name": "Junction 21",
+      "x": 165,
+      "y": 173,
+      "junction": true
+    },
+    {
+      "name": "Junction 22",
+      "x": 752,
+      "y": 646,
+      "junction": true
+    },
+    {
+      "name": "Junction 24",
+      "x": 546,
+      "y": 368,
+      "junction": true
+    },
+    {
+      "name": "Junction 25",
+      "x": 681,
+      "y": 260,
+      "junction": true
+    },
+    {
+      "name": "Junction 26",
+      "x": 644,
+      "y": 309,
+      "junction": true
+    },
+    {
+      "name": "Junction 28",
+      "x": 223,
+      "y": 103,
+      "junction": true
+    },
+    {
+      "name": "Junction 29",
+      "x": 643,
+      "y": 312,
+      "junction": true
+    },
+    {
+      "name": "Junction 3",
+      "x": 216,
+      "y": 100,
+      "junction": true
+    },
+    {
+      "name": "Junction 30",
+      "x": 721,
+      "y": 655,
+      "junction": true
+    },
+    {
+      "name": "Junction 5",
+      "x": 714,
+      "y": 460,
+      "junction": true
+    },
+    {
+      "name": "Junction 6",
+      "x": 803,
+      "y": 177,
+      "junction": true
+    },
+    {
+      "name": "Junction 7",
+      "x": 720,
+      "y": 464,
+      "junction": true
+    },
+    {
+      "name": "Junction 8",
+      "x": 677,
+      "y": 261,
+      "junction": true
+    },
+    {
+      "name": "Junction 9",
+      "x": 215,
+      "y": 104,
+      "junction": true
+    },
+    {
+      "name": "Kafr Abu Daud",
+      "x": 650,
+      "y": 325
+    },
+    {
+      "name": "Kafr Al-Batanun",
+      "x": 632,
+      "y": 395
+    },
+    {
+      "name": "Kafr Al-Sheikh",
+      "x": 617,
+      "y": 150
+    },
+    {
+      "name": "Kafr Al-Zaiyat",
+      "x": 566,
+      "y": 291
+    },
+    {
+      "name": "Kafr El-Dauwar",
+      "x": 282,
+      "y": 140
+    },
+    {
+      "name": "Kom Hamada",
+      "x": 517,
+      "y": 321
+    },
+    {
+      "name": "Kom al Tawil",
+      "x": 679,
+      "y": 107
+    },
+    {
+      "name": "Kunaiyisa Station",
+      "x": 652,
+      "y": 241
+    },
+    {
+      "name": "Maamoura",
+      "x": 250,
+      "y": 61
+    },
+    {
+      "name": "Mahattat Abu Ghalib",
+      "x": 605,
+      "y": 555
+    },
+    {
+      "name": "Mahattat Bashtili",
+      "x": 718,
+      "y": 644
+    },
+    {
+      "name": "Mahattat Quwaysina",
+      "x": 700,
+      "y": 422
+    },
+    {
+      "name": "Mahattat al Jabal al Asfar",
+      "x": 793,
+      "y": 588
+    },
+    {
+      "name": "Mahattat al Tawfiqiyah",
+      "x": 538,
+      "y": 292
+    },
+    {
+      "name": "Mahattat al Tayriyah",
+      "x": 549,
+      "y": 375
+    },
+    {
+      "name": "Mandara Station",
+      "x": 233,
+      "y": 69
+    },
+    {
+      "name": "Manial Shiha",
+      "x": 741,
+      "y": 710
+    },
+    {
+      "name": "Manshiyet Sultan",
+      "x": 608,
+      "y": 431
+    },
+    {
+      "name": "Mehallet Roh",
+      "x": 677,
+      "y": 264
+    },
+    {
+      "name": "Menouf",
+      "x": 617,
+      "y": 463
+    },
+    {
+      "name": "Minya Al-Qamh",
+      "x": 784,
+      "y": 438
+    },
+    {
+      "name": "Misr Train Station",
+      "x": 188,
+      "y": 110
+    },
+    {
+      "name": "Mit Ghamr",
+      "x": 751,
+      "y": 339
+    },
+    {
+      "name": "Moharram Bey",
+      "x": 197,
+      "y": 113
+    },
+    {
+      "name": "Montazah",
+      "x": 236,
+      "y": 67
+    },
+    {
+      "name": "Mutubis",
+      "x": 445,
+      "y": 65
+    },
+    {
+      "name": "Qaha",
+      "x": 729,
+      "y": 549
+    },
+    {
+      "name": "Qallin",
+      "x": 576,
+      "y": 179
+    },
+    {
+      "name": "Qalyub",
+      "x": 736,
+      "y": 599
+    },
+    {
+      "name": "Ramses Station",
+      "x": 745,
+      "y": 656
+    },
+    {
+      "name": "Sad Pasha Zaghlul",
+      "x": 745,
+      "y": 380
+    },
+    {
+      "name": "Samadon",
+      "x": 625,
+      "y": 525
+    },
+    {
+      "name": "Samannud",
+      "x": 745,
+      "y": 220
+    },
+    {
+      "name": "Sandanhur",
+      "x": 720,
+      "y": 488
+    },
+    {
+      "name": "Sandoub",
+      "x": 805,
+      "y": 195
+    },
+    {
+      "name": "Sers Al-Layyan",
+      "x": 631,
+      "y": 469
+    },
+    {
+      "name": "Shebin Al-Qanater Station",
+      "x": 773,
+      "y": 535
+    },
+    {
+      "name": "Shibin Al-Kom",
+      "x": 644,
+      "y": 418
+    },
+    {
+      "name": "Shibin Al-Kom New Station",
+      "x": 640,
+      "y": 411
+    },
+    {
+      "name": "Shobra Al-Kheima",
+      "x": 744,
+      "y": 627
+    },
+    {
+      "name": "Sidi Beshr",
+      "x": 225,
+      "y": 79
+    },
+    {
+      "name": "Sidi Gaber Train Station",
+      "x": 204,
+      "y": 98
+    },
+    {
+      "name": "Station 1",
+      "x": 732,
+      "y": 220,
+      "local_name": "الراهبين"
+    },
+    {
+      "name": "Station 10",
+      "x": 835,
+      "y": 117,
+      "local_name": "الحاج خليل"
+    },
+    {
+      "name": "Station 11",
+      "x": 850,
+      "y": 112,
+      "local_name": "كفر الدبوسي"
+    },
+    {
+      "name": "Station 12",
+      "x": 780,
+      "y": 182,
+      "local_name": "ميت الكرما"
+    },
+    {
+      "name": "Station 13",
+      "x": 706,
+      "y": 226,
+      "local_name": "منشأة البكري"
+    },
+    {
+      "name": "Station 14",
+      "x": 698,
+      "y": 237,
+      "local_name": "منية شنتنا عياش"
+    },
+    {
+      "name": "Station 15",
+      "x": 805,
+      "y": 169,
+      "local_name": "سماد طلخا"
+    },
+    {
+      "name": "Station 16",
+      "x": 770,
+      "y": 193,
+      "local_name": "كفر العرب"
+    },
+    {
+      "name": "Station 17",
+      "x": 763,
+      "y": 200,
+      "local_name": "ميت عساس"
+    },
+    {
+      "name": "Station 18",
+      "x": 724,
+      "y": 219,
+      "local_name": "محلة أبو علي"
+    },
+    {
+      "name": "Station 19",
+      "x": 718,
+      "y": 218,
+      "local_name": "غزل المحلة"
+    },
+    {
+      "name": "Station 2",
+      "x": 619,
+      "y": 160,
+      "local_name": "محطة سخا"
+    },
+    {
+      "name": "Station 20",
+      "x": 688,
+      "y": 250,
+      "local_name": "صفط تراب"
+    },
+    {
+      "name": "Station 21",
+      "x": 672,
+      "y": 271,
+      "local_name": "شبشير الحصة"
+    },
+    {
+      "name": "Station 22",
+      "x": 662,
+      "y": 285,
+      "local_name": "الرجدية"
+    },
+    {
+      "name": "Station 23",
+      "x": 218,
+      "y": 86,
+      "local_name": "محطة الرمل الميري"
+    },
+    {
+      "name": "Station 24",
+      "x": 710,
+      "y": 623,
+      "local_name": "محطه قطار أوسيم (سقيل)"
+    },
+    {
+      "name": "Station 3",
+      "x": 693,
+      "y": 465,
+      "local_name": "محطه القطار"
+    },
+    {
+      "name": "Station 4",
+      "x": 719,
+      "y": 634,
+      "local_name": "محطة قطار الكوم الأحمر"
+    },
+    {
+      "name": "Station 5",
+      "x": 701,
+      "y": 613,
+      "local_name": "محطة قطار برطس"
+    },
+    {
+      "name": "Station 6",
+      "x": 60,
+      "y": 241,
+      "local_name": "قرية بهيج"
+    },
+    {
+      "name": "Station 7",
+      "x": 755,
+      "y": 208,
+      "local_name": "ميت خلف"
+    },
+    {
+      "name": "Station 8",
+      "x": 808,
+      "y": 163,
+      "local_name": "ميت عنتر"
+    },
+    {
+      "name": "Station 9",
+      "x": 810,
+      "y": 157,
+      "local_name": "شرنقاش"
+    },
+    {
+      "name": "Subk Al-Dahak",
+      "x": 671,
+      "y": 472
+    },
+    {
+      "name": "Tala",
+      "x": 620,
+      "y": 358
+    },
+    {
+      "name": "Talkha",
+      "x": 799,
+      "y": 177
+    },
+    {
+      "name": "Tanta",
+      "x": 640,
+      "y": 309
+    },
+    {
+      "name": "Tukh",
+      "x": 724,
+      "y": 515
+    },
+    {
+      "name": "Zifta",
+      "x": 745,
+      "y": 337
+    }
+  ],
+  "tracks": [
+    {
+      "from": "Abu Hummus",
+      "to": "Damanhur",
+      "length_km": 16.363,
+      "tracks": 2
+    },
+    {
+      "from": "Abu Hummus",
+      "to": "Kafr El-Dauwar",
+      "length_km": 17.856,
+      "tracks": 2
+    },
+    {
+      "from": "Abu Zaabal Al-Balad",
+      "to": "Al Khanka",
+      "length_km": 4.223
+    },
+    {
+      "from": "Abu Zaabal Al-Balad",
+      "to": "Shebin Al-Qanater Station",
+      "length_km": 9.289
+    },
+    {
+      "from": "Al Khanka",
+      "to": "Mahattat al Jabal al Asfar",
+      "length_km": 1.065
+    },
+    {
+      "from": "Al Manashi",
+      "to": "Mahattat Abu Ghalib",
+      "length_km": 25.631
+    },
+    {
+      "from": "Al Manashi",
+      "to": "Station 5",
+      "length_km": 3.646
+    },
+    {
+      "from": "Al Shin",
+      "to": "Kunaiyisa Station",
+      "length_km": 15.615
+    },
+    {
+      "from": "Al Shin",
+      "to": "Qallin",
+      "length_km": 6.92
+    },
+    {
+      "from": "Al Shuhada",
+      "to": "Kafr Al-Zaiyat",
+      "length_km": 34.127
+    },
+    {
+      "from": "Al Shuhada",
+      "to": "Manshiyet Sultan",
+      "length_km": 7.189
+    },
+    {
+      "from": "Al Wardian",
+      "to": "Al-Khatatba",
+      "length_km": 11.256
+    },
+    {
+      "from": "Al Wardian",
+      "to": "Mahattat Abu Ghalib",
+      "length_km": 2.926
+    },
+    {
+      "from": "Al Zahria Station",
+      "to": "Bakous",
+      "length_km": 0.654
+    },
+    {
+      "from": "Al Zahria Station",
+      "to": "Sidi Gaber Train Station",
+      "length_km": 2.554,
+      "tracks": 2
+    },
+    {
+      "from": "Al-Bagur",
+      "to": "Sers Al-Layyan",
+      "length_km": 6.975
+    },
+    {
+      "from": "Al-Bagur",
+      "to": "Subk Al-Dahak",
+      "length_km": 3.332
+    },
+    {
+      "from": "Al-Farz Station",
+      "to": "Junction 15",
+      "length_km": 0.583
+    },
+    {
+      "from": "Al-Farz Station",
+      "to": "Junction 22",
+      "length_km": 0.493
+    },
+    {
+      "from": "Al-Hadra",
+      "to": "Misr Train Station",
+      "length_km": 2.718,
+      "tracks": 2
+    },
+    {
+      "from": "Al-Hadra",
+      "to": "Sidi Gaber Train Station",
+      "length_km": 2.01
+    },
+    {
+      "from": "Al-Khatatba",
+      "to": "Mahattat al Tayriyah",
+      "length_km": 32.593
+    },
+    {
+      "from": "Al-Mahalla Al-Kubra",
+      "to": "Station 13",
+      "length_km": 2.435,
+      "tracks": 2
+    },
+    {
+      "from": "Al-Mahalla Al-Kubra",
+      "to": "Station 19",
+      "length_km": 1.381,
+      "tracks": 2
+    },
+    {
+      "from": "Al-Mansura",
+      "to": "Junction 6",
+      "length_km": 1.042,
+      "tracks": 2
+    },
+    {
+      "from": "Al-Mansura",
+      "to": "Sandoub",
+      "length_km": 3.457
+    },
+    {
+      "from": "Al-Metras",
+      "to": "Junction 21",
+      "length_km": 12.777
+    },
+    {
+      "from": "Al-Metras",
+      "to": "Moharram Bey",
+      "length_km": 6.24,
+      "tracks": 2
+    },
+    {
+      "from": "Al-Noqrashi",
+      "to": "Sidi Beshr",
+      "length_km": 1.703,
+      "tracks": 2
+    },
+    {
+      "from": "Al-Noqrashi",
+      "to": "Station 23",
+      "length_km": 0.663,
+      "tracks": 2
+    },
+    {
+      "from": "Al-Qasabi",
+      "to": "Mutubis",
+      "length_km": 14.936
+    },
+    {
+      "from": "Asafra Station",
+      "to": "Mandara Station",
+      "length_km": 0.831,
+      "tracks": 2
+    },
+    {
+      "from": "Asafra Station",
+      "to": "Sidi Beshr",
+      "length_km": 2.197,
+      "tracks": 2
+    },
+    {
+      "from": "Ashmoun",
+      "to": "Qalyub",
+      "length_km": 30.324
+    },
+    {
+      "from": "Ashmoun",
+      "to": "Samadon",
+      "length_km": 4.432
+    },
+    {
+      "from": "Bakous",
+      "to": "Gheprial",
+      "length_km": 0.769,
+      "tracks": 2
+    },
+    {
+      "from": "Banha",
+      "to": "Junction 10",
+      "length_km": 1.389,
+      "tracks": 2
+    },
+    {
+      "from": "Banha",
+      "to": "Junction 7",
+      "length_km": 0.909,
+      "tracks": 2
+    },
+    {
+      "from": "Banha",
+      "to": "Sandanhur",
+      "length_km": 5.002,
+      "tracks": 2
+    },
+    {
+      "from": "Bashteel",
+      "to": "Junction 30",
+      "length_km": 0.794,
+      "tracks": 5
+    },
+    {
+      "from": "Bashteel",
+      "to": "Mahattat Bashtili",
+      "length_km": 1.834
+    },
+    {
+      "from": "Bilqas",
+      "to": "Kom al Tawil",
+      "length_km": 27.073
+    },
+    {
+      "from": "Birket Al-Saba",
+      "to": "Difrah",
+      "length_km": 11.163,
+      "tracks": 2
+    },
+    {
+      "from": "Birket Al-Saba",
+      "to": "Mahattat Quwaysina",
+      "length_km": 11.698,
+      "tracks": 2
+    },
+    {
+      "from": "Damanhur",
+      "to": "Desouk",
+      "length_km": 21.223
+    },
+    {
+      "from": "Damanhur",
+      "to": "Ityai Al-Barud",
+      "length_km": 25.394,
+      "tracks": 2
+    },
+    {
+      "from": "Desouk",
+      "to": "Fuwah",
+      "length_km": 14.344
+    },
+    {
+      "from": "Desouk",
+      "to": "Qallin",
+      "length_km": 21.414
+    },
+    {
+      "from": "Difrah",
+      "to": "Kafr Abu Daud",
+      "length_km": 2.52,
+      "tracks": 2
+    },
+    {
+      "from": "El Santa",
+      "to": "Junction 29",
+      "length_km": 13.341
+    },
+    {
+      "from": "El Santa",
+      "to": "Mehallet Roh",
+      "length_km": 18.614
+    },
+    {
+      "from": "El Santa",
+      "to": "Zifta",
+      "length_km": 12.031
+    },
+    {
+      "from": "El-Ma'addieh",
+      "to": "El-Tarh",
+      "length_km": 4.317
+    },
+    {
+      "from": "El-Ma'addieh",
+      "to": "Idku",
+      "length_km": 13.216
+    },
+    {
+      "from": "El-Tabyah",
+      "to": "El-Tarh",
+      "length_km": 4.939
+    },
+    {
+      "from": "El-Tabyah",
+      "to": "Maamoura",
+      "length_km": 3.884
+    },
+    {
+      "from": "Fuwah",
+      "to": "Mutubis",
+      "length_km": 12.987
+    },
+    {
+      "from": "Gheprial",
+      "to": "Station 23",
+      "length_km": 0.551
+    },
+    {
+      "from": "Imbaba",
+      "to": "Junction 30",
+      "length_km": 3.315
+    },
+    {
+      "from": "Imbaba",
+      "to": "Ramses Station",
+      "length_km": 3.303
+    },
+    {
+      "from": "Ityai Al-Barud",
+      "to": "Kom Hamada",
+      "length_km": 14.509
+    },
+    {
+      "from": "Ityai Al-Barud",
+      "to": "Mahattat al Tawfiqiyah",
+      "length_km": 11.012,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 10",
+      "to": "Junction 5",
+      "length_km": 0.51
+    },
+    {
+      "from": "Junction 10",
+      "to": "Junction 7",
+      "length_km": 1.146
+    },
+    {
+      "from": "Junction 13",
+      "to": "Qaha",
+      "length_km": 10.973
+    },
+    {
+      "from": "Junction 13",
+      "to": "Qalyub",
+      "length_km": 0.836,
+      "tracks": 4
+    },
+    {
+      "from": "Junction 13",
+      "to": "Shebin Al-Qanater Station",
+      "length_km": 16.866
+    },
+    {
+      "from": "Junction 15",
+      "to": "Junction 16",
+      "length_km": 1.858
+    },
+    {
+      "from": "Junction 15",
+      "to": "Junction 22",
+      "length_km": 0.7
+    },
+    {
+      "from": "Junction 16",
+      "to": "Junction 17",
+      "length_km": 4.132,
+      "tracks": 3
+    },
+    {
+      "from": "Junction 16",
+      "to": "Shobra Al-Kheima",
+      "length_km": 2.503,
+      "tracks": 4
+    },
+    {
+      "from": "Junction 17",
+      "to": "Junction 22",
+      "length_km": 2.359
+    },
+    {
+      "from": "Junction 17",
+      "to": "Ramses Station",
+      "length_km": 0.77
+    },
+    {
+      "from": "Junction 21",
+      "to": "Junction 24",
+      "length_km": 109.277
+    },
+    {
+      "from": "Junction 21",
+      "to": "Station 6",
+      "length_km": 29.448
+    },
+    {
+      "from": "Junction 24",
+      "to": "Kom Hamada",
+      "length_km": 12.822
+    },
+    {
+      "from": "Junction 24",
+      "to": "Mahattat al Tayriyah",
+      "length_km": 1.706
+    },
+    {
+      "from": "Junction 25",
+      "to": "Junction 8",
+      "length_km": 1.145
+    },
+    {
+      "from": "Junction 25",
+      "to": "Mehallet Roh",
+      "length_km": 1.299,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 25",
+      "to": "Station 20",
+      "length_km": 2.868,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 26",
+      "to": "Junction 29",
+      "length_km": 0.643,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 26",
+      "to": "Station 22",
+      "length_km": 6.925,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 26",
+      "to": "Tanta",
+      "length_km": 0.933,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 28",
+      "to": "Junction 3",
+      "length_km": 1.7,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 28",
+      "to": "Junction 9",
+      "length_km": 1.692,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 28",
+      "to": "Kafr El-Dauwar",
+      "length_km": 16.82,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 29",
+      "to": "Kafr Abu Daud",
+      "length_km": 3.425,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 29",
+      "to": "Tanta",
+      "length_km": 0.992,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 3",
+      "to": "Junction 9",
+      "length_km": 1.069,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 3",
+      "to": "Sidi Gaber Train Station",
+      "length_km": 3.061,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 30",
+      "to": "Manial Shiha",
+      "length_km": 13.729
+    },
+    {
+      "from": "Junction 5",
+      "to": "Mahattat Quwaysina",
+      "length_km": 9.787,
+      "tracks": 2
+    },
+    {
+      "from": "Junction 5",
+      "to": "Sad Pasha Zaghlul",
+      "length_km": 20.827
+    },
+    {
+      "from": "Junction 5",
+      "to": "Station 3",
+      "length_km": 5.331
+    },
+    {
+      "from": "Junction 6",
+      "to": "Station 15",
+      "length_km": 1.959
+    },
+    {
+      "from": "Junction 6",
+      "to": "Talkha",
+      "length_km": 0.921
+    },
+    {
+      "from": "Junction 7",
+      "to": "Minya Al-Qamh",
+      "length_km": 17.323
+    },
+    {
+      "from": "Junction 8",
+      "to": "Kunaiyisa Station",
+      "length_km": 7.274
+    },
+    {
+      "from": "Junction 8",
+      "to": "Mehallet Roh",
+      "length_km": 0.808
+    },
+    {
+      "from": "Junction 9",
+      "to": "Moharram Bey",
+      "length_km": 4.81,
+      "tracks": 2
+    },
+    {
+      "from": "Kafr Al-Batanun",
+      "to": "Shibin Al-Kom New Station",
+      "length_km": 4.012
+    },
+    {
+      "from": "Kafr Al-Batanun",
+      "to": "Tala",
+      "length_km": 9.577
+    },
+    {
+      "from": "Kafr Al-Sheikh",
+      "to": "Kom al Tawil",
+      "length_km": 19.312
+    },
+    {
+      "from": "Kafr Al-Sheikh",
+      "to": "Station 2",
+      "length_km": 2.295
+    },
+    {
+      "from": "Kafr Al-Zaiyat",
+      "to": "Mahattat al Tawfiqiyah",
+      "length_km": 6.747,
+      "tracks": 2
+    },
+    {
+      "from": "Kafr Al-Zaiyat",
+      "to": "Tanta",
+      "length_km": 17.882
+    },
+    {
+      "from": "Maamoura",
+      "to": "Montazah",
+      "length_km": 3.461,
+      "tracks": 2
+    },
+    {
+      "from": "Mahattat Bashtili",
+      "to": "Station 4",
+      "length_km": 2.394
+    },
+    {
+      "from": "Mandara Station",
+      "to": "Montazah",
+      "length_km": 0.929,
+      "tracks": 2
+    },
+    {
+      "from": "Manshiyet Sultan",
+      "to": "Menouf",
+      "length_km": 8.533
+    },
+    {
+      "from": "Mehallet Roh",
+      "to": "Station 21",
+      "length_km": 1.907,
+      "tracks": 2
+    },
+    {
+      "from": "Menouf",
+      "to": "Samadon",
+      "length_km": 16.504
+    },
+    {
+      "from": "Menouf",
+      "to": "Sers Al-Layyan",
+      "length_km": 4.068
+    },
+    {
+      "from": "Menouf",
+      "to": "Shibin Al-Kom",
+      "length_km": 13.7
+    },
+    {
+      "from": "Mit Ghamr",
+      "to": "Zifta",
+      "length_km": 1.584
+    },
+    {
+      "from": "Qaha",
+      "to": "Tukh",
+      "length_km": 7.929,
+      "tracks": 2
+    },
+    {
+      "from": "Qallin",
+      "to": "Station 2",
+      "length_km": 15.801
+    },
+    {
+      "from": "Qalyub",
+      "to": "Shobra Al-Kheima",
+      "length_km": 6.778,
+      "tracks": 4
+    },
+    {
+      "from": "Sad Pasha Zaghlul",
+      "to": "Zifta",
+      "length_km": 11.334
+    },
+    {
+      "from": "Samannud",
+      "to": "Station 1",
+      "length_km": 3.147,
+      "tracks": 2
+    },
+    {
+      "from": "Samannud",
+      "to": "Station 7",
+      "length_km": 3.773,
+      "tracks": 2
+    },
+    {
+      "from": "Sandanhur",
+      "to": "Tukh",
+      "length_km": 6.259,
+      "tracks": 2
+    },
+    {
+      "from": "Shibin Al-Kom",
+      "to": "Shibin Al-Kom New Station",
+      "length_km": 1.988
+    },
+    {
+      "from": "Station 1",
+      "to": "Station 18",
+      "length_km": 1.961,
+      "tracks": 2
+    },
+    {
+      "from": "Station 10",
+      "to": "Station 11",
+      "length_km": 3.587
+    },
+    {
+      "from": "Station 10",
+      "to": "Station 9",
+      "length_km": 11.704
+    },
+    {
+      "from": "Station 12",
+      "to": "Station 16",
+      "length_km": 3.37,
+      "tracks": 2
+    },
+    {
+      "from": "Station 12",
+      "to": "Talkha",
+      "length_km": 4.764,
+      "tracks": 2
+    },
+    {
+      "from": "Station 13",
+      "to": "Station 14",
+      "length_km": 3.01,
+      "tracks": 2
+    },
+    {
+      "from": "Station 14",
+      "to": "Station 20",
+      "length_km": 3.76,
+      "tracks": 2
+    },
+    {
+      "from": "Station 15",
+      "to": "Station 8",
+      "length_km": 1.548
+    },
+    {
+      "from": "Station 16",
+      "to": "Station 17",
+      "length_km": 2.332,
+      "tracks": 2
+    },
+    {
+      "from": "Station 17",
+      "to": "Station 7",
+      "length_km": 2.451,
+      "tracks": 2
+    },
+    {
+      "from": "Station 18",
+      "to": "Station 19",
+      "length_km": 1.192,
+      "tracks": 2
+    },
+    {
+      "from": "Station 21",
+      "to": "Station 22",
+      "length_km": 4.077,
+      "tracks": 2
+    },
+    {
+      "from": "Station 24",
+      "to": "Station 4",
+      "length_km": 3.371
+    },
+    {
+      "from": "Station 24",
+      "to": "Station 5",
+      "length_km": 2.967
+    },
+    {
+      "from": "Station 3",
+      "to": "Subk Al-Dahak",
+      "length_km": 5.161
+    },
+    {
+      "from": "Station 8",
+      "to": "Station 9",
+      "length_km": 1.375
+    },
+    {
+      "from": "Tala",
+      "to": "Tanta",
+      "length_km": 12.414
+    }
+  ],
+  "trains": []
+}

@@ -53,7 +53,16 @@ def draw_map(
     for u, v in graph.get_all_edges():
         p1 = to_screen_fn(*graph.get_pos(u))
         p2 = to_screen_fn(*graph.get_pos(v))
-        pygame.draw.line(surface, track_color, p1, p2, max(2, int(4 * zoom)))
+        width = max(2, int(4 * zoom))
+        if graph.graph.edges[u, v]["tracks"] > 1:  # Parallel lines: draw two, side by side
+            dx, dy = p2[0] - p1[0], p2[1] - p1[1]
+            length = max(1.0, (dx * dx + dy * dy) ** 0.5)
+            ox, oy = -dy / length * width, dx / length * width
+            for side in (-1, 1):
+                pygame.draw.line(surface, track_color, (p1[0] + side * ox, p1[1] + side * oy),
+                                 (p2[0] + side * ox, p2[1] + side * oy), max(1, width // 2 + 1))
+        else:
+            pygame.draw.line(surface, track_color, p1, p2, width)
 
     # 2. Moving Trains
     for _, agent in train_agents.items():
@@ -74,16 +83,21 @@ def draw_map(
         surface.blit(lbl, (tx - lbl.get_width() // 2, ty - rad - 16))
 
     # 3. Station Nodes
-    for name, (nx_x, nx_y) in graph.cached_pos.items():
+    placed: list = []  # Label rectangles; busier stations get theirs first
+    degree = dict(graph.graph.degree)
+    for name, (nx_x, nx_y) in sorted(graph.cached_pos.items(), key=lambda kv: -degree.get(kv[0], 0)):
         sx, sy = to_screen_fn(nx_x, nx_y)
-        rad = max(6, int(10 * zoom))
+        rad = max(3, int(4 * zoom)) if name in graph.junctions else max(6, int(10 * zoom))
         col = (255, 215, 0) if name == selected_node_for_link else node_color
 
         pygame.draw.circle(surface, col, (sx, sy), rad)
         pygame.draw.circle(surface, (255, 255, 255), (sx, sy), rad, max(1, int(2 * zoom)))
 
         lbl = font.render(name, True, station_text_col)
-        surface.blit(lbl, (sx - lbl.get_width() // 2, sy + rad + 4))
+        area = lbl.get_rect(topleft=(sx - lbl.get_width() // 2, sy + rad + 4))
+        if area.collidelist(placed) < 0:  # Skip labels that would overprint another
+            placed.append(area)
+            surface.blit(lbl, area)
 
 
 def draw_tab_config(
@@ -198,7 +212,7 @@ def draw_tab_stats(
     surface.blit(header_font.render("Live Fleet Telemetry", True, text_col), (panel_x + 15, 48))
     surface.blit(font.render(f"Computation Time: {total_time:.2f} ms", True, text_col), (panel_x + 15, 78))
     surface.blit(font.render(f"Scheduling Operations: {ops}", True, text_col), (panel_x + 15, 100))
-    surface.blit(font.render(f"Conflicts Avoided: {conflicts}", True, text_col), (panel_x + 15, 122))
+    surface.blit(font.render(f"Departure Retries: {conflicts}", True, text_col), (panel_x + 15, 122))
 
     surface.blit(header_font.render("Real-Time Train Agents:", True, text_col), (panel_x + 15, 154))
 

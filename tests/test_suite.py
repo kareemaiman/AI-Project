@@ -2,10 +2,11 @@
 Comprehensive Unit, Integration, Stress, and Regression Test Suite for Smart Rail.
 """
 
+import tempfile
 from algorithms import (
     ALGORITHM_REGISTRY,
     PATHFINDING_REGISTRY,
-    CSPScheduler,
+    FirstFitScheduler,
     DynamicRerouteScheduler,
     GreedyScheduler,
     PriorityEDFScheduler,
@@ -16,7 +17,7 @@ from algorithms import (
 )
 from algorithms.floyd_warshall import reconstruct_floyd_path
 from core.config_manager import ConfigManager
-from check_schedules import run_and_validate
+from tools.check_schedules import run_and_validate
 from core.models import RailwayGraph, RouteConfig, ScheduleEvent
 from core.schedule_validator import validate_schedule
 from core.scenario_manager import ScenarioManager
@@ -55,6 +56,7 @@ def test_scenario_manager_and_json_save():
     g_custom.add_track("TestAlpha", "TestBeta")
     t_custom = {99: RouteConfig(99, ["TestAlpha", "TestBeta"], (255, 0, 0), 0, 1)}
 
+    sm = ScenarioManager(tempfile.mkdtemp())  # Never write into the real maps folder
     ok, msg = sm.save_scenario("autotest_map", g_custom, t_custom)
     assert ok is True
     assert "AUTOTEST_MAP" in sm.scan_scenarios()
@@ -101,7 +103,7 @@ def test_deconfliction_schedulers():
 
     schedulers = [
         ("GREEDY", GreedyScheduler(g, safety_margin=10.0)),
-        ("CSP", CSPScheduler(g, safety_margin=10.0)),
+        ("FIRST_FIT", FirstFitScheduler(g, safety_margin=10.0)),
         ("PRIORITY_EDF", PriorityEDFScheduler(g, safety_margin=10.0)),
         ("DYNAMIC_REROUTE", DynamicRerouteScheduler(g, safety_margin=10.0)),
     ]
@@ -119,7 +121,7 @@ def test_deconfliction_schedulers():
         assert t2_start >= t1_end, f"[{name}] Head-on collision prevented: T1 ends at {t1_end}, T2 starts at {t2_start}"
         assert c2 > 0, f"[{name}] Conflicts were avoided"
 
-    print("[PASS] test_deconfliction_schedulers (GREEDY, CSP, PRIORITY_EDF, DYNAMIC_REROUTE)")
+    print("[PASS] test_deconfliction_schedulers (GREEDY, FIRST_FIT, PRIORITY_EDF, DYNAMIC_REROUTE)")
 
 
 def test_random_map_generator():
@@ -179,7 +181,7 @@ def test_multi_algorithm_stress_matrix():
     cfg = ConfigManager("data/config.json")
     sm = ScenarioManager("data/maps")
     scenarios = ["EGYPT", "HUB", "LONDON"]
-    algorithms = ["CSP", "GREEDY", "PRIORITY_EDF", "DYNAMIC_REROUTE"]
+    algorithms = ["FIRST_FIT", "GREEDY", "PRIORITY_EDF", "DYNAMIC_REROUTE"]
 
     for sc in scenarios:
         g, trains, _ = sm.load_scenario(sc)
@@ -283,7 +285,7 @@ def test_priority_edf_plans_express_first():
     assert edf[3] < edf[2] < edf[1], edf
 
     # The other solvers stay first-come-first-served baselines
-    assert first_departures("CSP")[1] == 0
+    assert first_departures("FIRST_FIT")[1] == 0
     print("[PASS] test_priority_edf_plans_express_first")
 
 
@@ -341,22 +343,23 @@ def test_validator_catches_broken_schedules():
     def check(events, manifests=trains):
         return validate_schedule(g, manifests, events, min_headway=180, dwell=120).violations
 
-    def evt(tid, a, b, start, end):
-        return ScheduleEvent(tid, a, b, start, end)
+    def evt(tid, a, b, start, end, from_track=0):
+        return ScheduleEvent(tid, a, b, start, end, from_track=from_track)
 
-    good = [evt(1, "A", "B", 0, 3600), evt(1, "B", "C", 3720, 7320)]
+    # 100 km sections: 3600 s at full speed, plus 28 s to start and 28 s to stop
+    good = [evt(1, "A", "B", 0, 3656), evt(1, "B", "C", 3776, 7432)]
     assert check(good) == []
     assert any("no schedule" in v for v in check([]))
     assert any("never reaches C" in v for v in check(good[:1]))
     assert any("trip does not start" in v for v in check(good[1:]))
-    assert any("departs before 3720" in v for v in check([good[0], evt(1, "B", "C", 3601, 7201)]))
-    assert any("faster than" in v for v in check([good[0], evt(1, "B", "C", 3720, 4000)]))
-    assert any("no such track" in v for v in check([evt(1, "A", "C", 0, 7200)]))
-    assert any("jumped from B" in v for v in check([good[0], evt(1, "A", "B", 7320, 10920)]))
+    assert any("departs before 3776" in v for v in check([good[0], evt(1, "B", "C", 3700, 7356)]))
+    assert any("faster than" in v for v in check([good[0], evt(1, "B", "C", 3776, 7376)])), "Ignored braking"
+    assert any("no such track" in v for v in check([evt(1, "A", "C", 0, 7300)]))
+    assert any("jumped from B" in v for v in check([good[0], evt(1, "A", "B", 7500, 11156)]))
 
     two = {**trains, 2: RouteConfig(2, ["C", "B"], (0, 0, 0))}
-    assert any("too close" in v for v in check(good + [evt(2, "C", "B", 7499, 11099)], two))
-    assert check(good + [evt(2, "C", "B", 7500, 11100)], two) == []
+    assert any("too close" in v for v in check(good + [evt(2, "C", "B", 7611, 11267, from_track=1)], two))
+    assert check(good + [evt(2, "C", "B", 7612, 11268, from_track=1)], two) == []
     print("[PASS] test_validator_catches_broken_schedules")
 
 
@@ -370,23 +373,3 @@ def test_all_schedulers_pass_validation():
             assert report.ok, f"{scenario}/{algo}: {report.violations[:3]}"
     print("[PASS] test_all_schedulers_pass_validation")
 
-
-if __name__ == "__main__":
-    test_config_manager()
-    test_scenario_manager_and_json_save()
-    test_pathfinding_algorithms()
-    test_deconfliction_schedulers()
-    test_random_map_generator()
-    test_simulation_engine_lifecycle()
-    test_responsive_ui_metrics()
-    test_multi_algorithm_stress_matrix()
-    test_congested_track_is_never_skipped()
-    test_unreachable_stop_rejects_whole_route()
-    test_priority_edf_plans_express_first()
-    test_route_text_with_spaces_in_names()
-    test_train_form_keeps_spaced_stations()
-    test_validator_catches_broken_schedules()
-    test_all_schedulers_pass_validation()
-    print("=======================================================")
-    print("ALL 15 COMPREHENSIVE TEST SUITES PASSED (100%)")
-    print("=======================================================")

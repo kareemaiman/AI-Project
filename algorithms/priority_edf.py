@@ -22,7 +22,7 @@ class PriorityEDFScheduler(BaseScheduler):
         """Express trains may follow slightly closer than the standard safety margin."""
         return max(60.0, self.table.safety_margin - 30.0)
 
-    def planning_order(self, configs: List[RouteConfig]) -> List[RouteConfig]:
+    def preference(self, configs: List[RouteConfig]) -> List[RouteConfig]:
         """Orders trains by service tier, then by earliest departure."""
         return sorted(configs, key=lambda c: (c.priority, c.start_delay))
 
@@ -50,5 +50,5 @@ class PriorityEDFScheduler(BaseScheduler):
         # Dynamic search step based on priority
         step = 30 if priority == 1 else (60 if priority == 2 else 120)
         margin = self.min_headway if priority == 1 else max(60.0, self.table.safety_margin)
-        legs = [[path] for path in self.resolve_paths(stops)]
-        return self.book_journey(train_id, legs, color, start_time, step, margin)
+        legs = [[path] for path in self.resolve_paths(stops, train_id)]
+        return self.book_journey(train_id, stops, legs, color, start_time, step, margin)

@@ -26,6 +26,9 @@ FALLBACK_CONFIG: Dict[str, Any] = {
         "default_safety_margin_seconds": 180,
         "station_dwell_seconds": 120,
         "default_platforms": 2,
+        "default_acceleration_ms2": 0.5,
+        "default_braking_ms2": 0.5,
+        "recovery_allowance_fraction": 0.07,
         "cleanup_interval_seconds": 3600,
         "loop_restart_delay_seconds": 1800,
         "day_window_seconds": 86400,
@@ -33,6 +36,15 @@ FALLBACK_CONFIG: Dict[str, Any] = {
         "seconds_per_frame": 60,
         "max_speed_multiplier": 10.0,
         "default_speed_multiplier": 1.0
+    },
+    "disruption": {
+        "departure_delay_probability": 0.2,
+        "departure_delay_mean_seconds": 300,
+        "run_extra_fraction": 0.05,
+        "dwell_extra_mean_seconds": 30,
+        "connection_max_hold_seconds": 600,
+        "punctual_within_seconds": 300,
+        "min_turnaround_seconds": 600
     },
     "logging": {
         "level": "INFO",

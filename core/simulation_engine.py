@@ -6,7 +6,7 @@ multi-algorithm deconfliction dispatching, and live telemetry tracking.
 """
 
 from typing import Dict, List, Set
-from algorithms import ALGORITHM_REGISTRY, BaseScheduler, CSPScheduler
+from algorithms import ALGORITHM_REGISTRY, BaseScheduler, FirstFitScheduler
 from core.config_manager import ConfigManager
 from core.logger import get_logger
 from core.schedule_validator import validate_schedule
@@ -21,10 +21,10 @@ class SimulationEngine:
         self.graph = graph
         self.cfg = config_manager
         self.mode = "EDITOR"  # "EDITOR" or "RUNNING"
-        self.algorithm_name = "CSP"
+        self.algorithm_name = "FIRST_FIT"
 
         # Instantiate default solver
-        self.scheduler: BaseScheduler = CSPScheduler(
+        self.scheduler: BaseScheduler = FirstFitScheduler(
             self.graph,
             safety_margin=self.cfg.get("simulation", "default_safety_margin_seconds", 180)
         )
@@ -35,11 +35,12 @@ class SimulationEngine:
         self.speed_accumulator = 0.0
 
         # Telemetry metrics
-        self.total_collisions_avoided = 0
+        self.total_departure_retries = 0
         self.total_scheduling_time = 0.0
         self.scheduling_ops = 0
         self.unroutable_trains: Set[int] = set()
         self.violations: List[str] = []
+        self.trips_planned: Dict[int, int] = {}
 
     def set_algorithm(self, algo_name: str) -> None:
         """Dynamically switches the active deconfliction algorithm solver."""
@@ -57,6 +58,9 @@ class SimulationEngine:
         """Passes platform and dwell settings from config to the active solver."""
         self.scheduler.default_platforms = self.cfg.get("simulation", "default_platforms", 2)
         self.scheduler.dwell = self.cfg.get("simulation", "station_dwell_seconds", 120)
+        self.scheduler.acceleration = self.cfg.get("simulation", "default_acceleration_ms2", 0.5)
+        self.scheduler.braking = self.cfg.get("simulation", "default_braking_ms2", 0.5)
+        self.scheduler.allowance = self.cfg.get("simulation", "recovery_allowance_fraction", 0.07)
 
     def update_graph(self, new_graph: RailwayGraph) -> None:
         """Updates graph topology reference in both engine and scheduler."""
@@ -75,11 +79,12 @@ class SimulationEngine:
         train_agents.clear()
         self.scheduler.reset()
         planned_events.clear()
-        self.total_collisions_avoided = 0
+        self.total_departure_retries = 0
         self.total_scheduling_time = 0.0
         self.scheduling_ops = 0
         self.unroutable_trains.clear()
         self.violations.clear()
+        self.trips_planned.clear()
 
     def start(
         self,
@@ -108,8 +113,7 @@ class SimulationEngine:
             agent = TrainAgent(id=tid, color=cfg.color, current_node=start_node)
             agent.visual_pos = self.graph.get_pos(start_node)
             train_agents[tid] = agent
-            if cfg.max_speed_kmh:
-                self.scheduler.train_speeds[tid] = cfg.max_speed_kmh
+            self.scheduler.profiles[tid] = cfg
 
         # Pre-plan 24-hour cycle, letting the solver decide who books track first
         runnable = [cfg for cfg in train_route_configs.values() if cfg.stops]
@@ -118,17 +122,13 @@ class SimulationEngine:
             agent = train_agents[tid]
             curr_plan_time = cfg.start_delay
             while curr_plan_time < day_limit:
-                events, conflicts, dt = self.scheduler.schedule_route(
-                    tid, cfg.stops, cfg.color, curr_plan_time, cfg.priority
-                )
+                events = self._plan_trip(cfg, curr_plan_time)
                 if not events:
-                    self._mark_unroutable(tid)
                     break
                 planned_events.extend(events)
                 agent.schedule_queue.extend(events)
-                self.total_collisions_avoided += conflicts
-                self.total_scheduling_time += dt
-                self.scheduling_ops += 1
+                if cfg.runs_once:
+                    break
                 curr_plan_time = events[-1].end_time + loop_delay
 
         self._validate_plan(train_route_configs, planned_events)
@@ -152,7 +152,8 @@ class SimulationEngine:
         planned = {tid: c for tid, c in routable.items() if c.start_delay < day_limit}
         report = validate_schedule(
             self.graph, planned, planned_events, self.scheduler.min_headway,
-            self.scheduler.dwell, self.scheduler.default_platforms
+            self.scheduler.dwell, self.scheduler.default_platforms,
+            self.scheduler.acceleration, self.scheduler.braking
         )
         self.violations.extend(report.violations)
         for line in report.violations[:20]:
@@ -163,6 +164,22 @@ class SimulationEngine:
         self.unroutable_trains.add(tid)
         get_logger().warning(f"Train #{tid} has no complete route between its stops.")
 
+    def _plan_trip(self, cfg: RouteConfig, start_time: int) -> List[ScheduleEvent]:
+        """Books a train's next trip, turning round if it did not end where it began."""
+        tid = cfg.train_id
+        trip = self.trips_planned.get(tid, 0)
+        events, conflicts, dt = self.scheduler.schedule_route(
+            tid, cfg.trip_stops(trip), cfg.color, start_time, cfg.priority
+        )
+        self.total_departure_retries += conflicts
+        self.total_scheduling_time += dt
+        self.scheduling_ops += 1
+        if events:
+            self.trips_planned[tid] = trip + 1
+        else:
+            self._mark_unroutable(tid)
+        return events
+
     def schedule_agent_loop(
         self,
         tid: int,
@@ -170,18 +187,10 @@ class SimulationEngine:
         train_agents: Dict[int, TrainAgent],
         train_route_configs: Dict[int, RouteConfig]
     ) -> None:
-        """Reschedules a completed train agent for continuous loop simulation."""
-        agent = train_agents[tid]
+        """Books the next trip of a train that has finished, unless it runs only once."""
         cfg = train_route_configs[tid]
-        events, conflicts, dt = self.scheduler.schedule_route(
-            tid, cfg.stops, cfg.color, start_time, cfg.priority
-        )
-        self.total_collisions_avoided += conflicts
-        self.total_scheduling_time += dt
-        self.scheduling_ops += 1
-        agent.schedule_queue.extend(events)
-        if not events:
-            self._mark_unroutable(tid)
+        if not cfg.runs_once:
+            train_agents[tid].schedule_queue.extend(self._plan_trip(cfg, start_time))
 
     def _update_presence(self, agent: TrainAgent) -> None:
         """Sets whether a train is on a track or platform right now (display only)."""

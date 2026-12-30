@@ -6,11 +6,11 @@ structured logging, modular UI, algorithms, and simulation lifecycle.
 """
 
 import sys
+from dataclasses import replace
 from typing import Dict, List, Optional, Tuple
 import pygame
 import pygame_gui
 
-from algorithms import ALGORITHM_REGISTRY
 from core.config_manager import ConfigManager
 from core.logger import get_logger, setup_logger
 from core.models import RailwayGraph, RouteConfig, ScheduleEvent, TrainAgent
@@ -71,8 +71,6 @@ class App:
         self.planned_events: List[ScheduleEvent] = []
         self.active_tab = "CONFIG"
         self.scenario_name = "EGYPT"
-        self.algorithm_list = list(ALGORITHM_REGISTRY.keys())
-        self.algo_idx = 0
         self.feedback_message = ""
         self.selected_train: Optional[int] = None
         self.train_list_rects: List[Tuple[pygame.Rect, int]] = []
@@ -116,14 +114,6 @@ class App:
         curr_idx = scenarios.index(self.scenario_name) if self.scenario_name in scenarios else 0
         self.load_scenario(scenarios[(curr_idx + 1) % len(scenarios)])
 
-    def cycle_algorithm(self) -> None:
-        """Cycles to next deconfliction algorithm."""
-        self.algo_idx = (self.algo_idx + 1) % len(self.algorithm_list)
-        algo_name = self.algorithm_list[self.algo_idx]
-        self.engine.set_algorithm(algo_name)
-        self.ui.btn_algo.set_text(f"ALGO: {algo_name}")
-        self.feedback_message = f"Selected {algo_name}."
-
     def generate_random_network(self) -> None:
         """Procedurally generates a connected random railway topology."""
         self.graph, self.train_route_configs = generate_random_map(num_stations=10)
@@ -160,9 +150,12 @@ class App:
             delay = max(0, int(self.ui.input_tstart.get_text().strip())) * 60  # Typed in minutes
             priority = max(1, min(3, int(self.ui.input_tpriority.get_text().strip())))
             old = self.train_route_configs.get(tid)
-            self.train_route_configs[tid] = RouteConfig(
-                tid, route, c_vals, delay, priority, old.max_speed_kmh if old else None
-            )
+            new = RouteConfig(tid, route, c_vals, delay, priority)
+            if old:  # The form does not edit performance or timetable, so keep them
+                new = replace(old, stops=route, color=c_vals, start_delay=delay, priority=priority)
+                if route != old.stops:  # Timetable entries refer to the old stops
+                    new = replace(new, calls={}, connections=[])
+            self.train_route_configs[tid] = new
             self.table_dirty = True
             self.feedback_message = f"Train #{tid} registered."
         except ValueError:
@@ -316,7 +309,7 @@ class App:
         elif self.active_tab == "SCHEDULES":
             draw_tab_schedules(self.screen, panel_x, content_w, self.header_font, self.font, self.status_font, self.train_route_configs, self.train_list_rects, self.selected_train, self.feedback_message, self.cfg)
         elif self.active_tab == "STATS":
-            draw_tab_stats(self.screen, panel_x, content_w, self.header_font, self.font, self.status_font, self.engine.total_scheduling_time, self.engine.scheduling_ops, self.engine.total_collisions_avoided, self.train_agents, self.height, self.cfg)
+            draw_tab_stats(self.screen, panel_x, content_w, self.header_font, self.font, self.status_font, self.engine.total_scheduling_time, self.engine.scheduling_ops, self.engine.total_departure_retries, self.train_agents, self.height, self.cfg)
         elif self.active_tab == "TABLE":
             if self.table_dirty or self.table_surface is None:
                 self.table_surface = render_gantt_surface(self.graph, self.planned_events, self.status_font, content_w, self.cfg)
