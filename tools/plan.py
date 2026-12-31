@@ -18,9 +18,10 @@ from core.scenario_manager import ScenarioManager
 def summary(measured: Measured) -> str:
     """One line of figures, in minutes."""
     p = measured.passengers
+    crowding = (f", {p.left:.1%} do not fit, fullest section {p.busiest:.0%} of seats" if p.busiest else "")
     return (f"journey {p.journey / 60:.0f} (wait {p.wait / 60:.0f}, ride {p.ride / 60:.0f}), "
             f"{p.changes:.2f} changes, {p.served:.0%} of journeys possible, "
-            f"trains held {measured.hold / 60:.0f} per trip")
+            f"trains held {measured.hold / 60:.0f} per trip{crowding}")
 
 
 def main(argv=None) -> int:
@@ -28,6 +29,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Find routes and a timetable for a map.")
     parser.add_argument("map", help="map name, e.g. egypt")
     parser.add_argument("--trains", type=int, help="trains available (default: as many as the map has, or 8)")
+    parser.add_argument("--passengers", type=int, help="passengers a day, so that trains can fill up")
     parser.add_argument("--seconds", type=float, help="time to search")
     parser.add_argument("--method", choices=list(METHODS), help="how to search")
     parser.add_argument("--csv", help="write the day's timetable here")
@@ -39,6 +41,8 @@ def main(argv=None) -> int:
     variables.load_saved(cfg, variables.settings_path)  # The values set in the Planner tab
     if args.method:
         variables.set_value(cfg, "planner", "method", args.method)
+    if args.passengers is not None:
+        variables.set_value(cfg, "planner", "daily_passengers", args.passengers)
     maps = ScenarioManager(args.maps)
     if args.map.upper() not in maps.scan_scenarios():
         print(f"No map called {args.map}.")

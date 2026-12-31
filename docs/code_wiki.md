@@ -86,3 +86,4 @@
 ## Service planner
 `analysis/service_model.py` rates a set of lines for passengers, `analysis/lines.py` times them, `analysis/planner.py` searches, and `analysis/plan_check.py` books the result and measures it. `analysis/evolution.py` and `analysis/surrogate.py` are the evolutionary and learned-model searches, `analysis/variables.py` lists every adjustable number, and `ui/planner_panel.py` is the tab.
 `analysis/parallel.py` runs several searches side by side. The experiments are written up in [reports/planner-experiments.md](reports/planner-experiments.md).
+`analysis/tndp.py` and `tools/mandl.py` run the search on Mandl's benchmark; the data is fetched separately into `data/benchmarks/mandl`.

@@ -1,6 +1,6 @@
 # Smart Rail: Automated API & Function Directory (`functions.md`)
 
-> **Generated on:** 2026-12-31 21:10:11  
+> **Generated on:** 2026-12-31 23:21:46  
 > **Note:** Do not manually edit this file. It is automatically compiled by `scripts/parse_functions.py`.
 
 ---
@@ -296,6 +296,22 @@ restate the rules in core/schedule_validator.py, which checks every solution.
 
 ---
 
+## Module: [`analysis/crowding.py`](file:////home/kimo/Projects/active/train simulation/analysis/crowding.py)
+**Description:** How full trains get, and who does not fit.
+
+Everyone takes their quickest journey even if the train is full: riders do not
+switch to another line, and two lines over the same track are not shared out. So
+this shows where seats run short rather than predicting where people go instead.
+
+### Standalone Functions
+
+| Function | Signature | Description |
+| :--- | :--- | :--- |
+| `node_flows` | `node_flows(distance: np.ndarray, previous: np.ndarray, trips: np.ndarray) -> np.ndarray` | Trips passing through each node of the journey graph, one row per origin. |
+| `crowding` | `crowding(flow: np.ndarray, previous: np.ndarray, spans: List[Tuple[int, int, float]], peak: float) -> Tuple[float, float]` | Riders a day who do not fit, and the busiest section as a share of its seats. |
+
+---
+
 ## Module: [`analysis/evolution.py`](file:////home/kimo/Projects/active/train simulation/analysis/evolution.py)
 **Description:** Evolutionary search over sets of lines, optionally guided by a learned model.
 
@@ -414,13 +430,14 @@ not provably the best one.
 
 ### Classes
 
-#### `class Search` (Line 19)
+#### `class Search` (Line 20)
 One planning run over one network.
 
 | Method | Signature | Description |
 | :--- | :--- | :--- |
 | `__init__` | `__init__(self, graph: RailwayGraph, cfg: ConfigManager, seed: Optional[int])` | No docstring provided. |
 | `_candidates` | `_candidates(self, graph: RailwayGraph) -> List[tuple]` | Station lists a line could follow: quickest paths between pairs of stations. |
+| `_detours` | `_detours(self, graph: RailwayGraph, chosen: list) -> list` | Other sensible ways between the ends of the candidates, where the map has any. |
 | `cost` | `cost(self, lines: tuple) -> float` | Average passenger cost of a plan, remembering the best ones. |
 | `connected_share` | `connected_share(self, lines: tuple) -> float` | Share of station pairs that can reach each other, changing as needed. |
 | `search` | `search(self, trains: int, seconds: float, stop: Callable[[], bool]) -> List[tuple]` | Runs the method chosen in the settings. |
@@ -450,6 +467,18 @@ knock-on delay and capacity use.
 
 ---
 
+## Module: [`analysis/routes.py`](file:////home/kimo/Projects/active/train simulation/analysis/routes.py)
+**Description:** Routes a line could follow between two places, beyond just the quickest one.
+
+### Standalone Functions
+
+| Function | Signature | Description |
+| :--- | :--- | :--- |
+| `path_time` | `path_time(graph: nx.Graph, path) -> float` | Seconds to run along a path. |
+| `alternatives` | `alternatives(graph: nx.Graph, start: str, end: str, count: int, max_detour: float) -> List[list]` | Up to `count` loop-free paths, quickest first. |
+
+---
+
 ## Module: [`analysis/service_model.py`](file:////home/kimo/Projects/active/train simulation/analysis/service_model.py)
 **Description:** Passenger journey times over a set of train lines.
 
@@ -460,18 +489,18 @@ weights (1 unless the map says otherwise).
 
 ### Classes
 
-#### `class Service` (Line 23)
+#### `class Service` (Line 25)
 One direction of one line, with the times passengers see.
 
-#### `class Score` (Line 31)
+#### `class Score` (Line 34)
 Averages over all journeys, in seconds.
 
-#### `class Demand` (Line 47)
+#### `class Demand` (Line 52)
 Stations and how much travel starts and ends at each.
 
 | Method | Signature | Description |
 | :--- | :--- | :--- |
-| `__init__` | `__init__(self, graph: RailwayGraph, sample: Optional[Sequence[int]])` | No docstring provided. |
+| `__init__` | `__init__(self, graph: RailwayGraph, sample: Optional[Sequence[int]], settings: Optional[dict])` | No docstring provided. |
 
 ### Standalone Functions
 
@@ -500,6 +529,61 @@ A decision tree, random forest or small neural net over plan features.
 | `_new_model` | `_new_model(self)` | No docstring provided. |
 | `ready` | `ready(self) -> bool` | Trains or retrains when due; True once there is a model. |
 | `pick` | `pick(self, plans: list, count: int) -> list` | The plans predicted cheapest, keeping a few at random so it can be proven wrong. |
+
+---
+
+## Module: [`analysis/tndp.py`](file:////home/kimo/Projects/active/train simulation/analysis/tndp.py)
+**Description:** The standard transit network design problem, solved with the planner's search.
+
+A fixed number of routes is chosen to minimise the average journey: time on
+board plus a fixed penalty per change. There is no waiting, stopping or
+capacity, which is how published results on benchmarks such as Mandl's are
+measured. Times are in seconds.
+
+### Classes
+
+#### `class Instance` (Line 24)
+Streets with their driving times, and trips between every pair of stops.
+
+#### `class _Demand` (Line 42)
+No class docstring provided.
+
+| Method | Signature | Description |
+| :--- | :--- | :--- |
+| `__init__` | `__init__(self, data: Instance)` | No docstring provided. |
+
+#### `class _Timing` (Line 51)
+Driving times only: no stops, turnarounds or signalling.
+
+| Method | Signature | Description |
+| :--- | :--- | :--- |
+| `__init__` | `__init__(self, streets: nx.Graph)` | No docstring provided. |
+| `one_way` | `one_way(self, stops) -> float` | Seconds from the first stop to the last. |
+| `headway` | `headway(self, line: Line) -> float` | Only used to share out spare trains. |
+| `services` | `services(self, line: Line) -> List[Service]` | Both directions, with no waiting. |
+| `overload` | `overload(self, lines: List[Line]) -> float` | Streets never fill up in this problem. |
+
+#### `class RouteSearch` (Line 98)
+The planner's search with benchmark rules. Each "train" stands for one route.
+
+| Method | Signature | Description |
+| :--- | :--- | :--- |
+| `__init__` | `__init__(self, data: Instance, cfg: ConfigManager, seed: int, shortest_only: bool, fewest: int, most: int)` | No docstring provided. |
+| `cost` | `cost(self, lines: tuple) -> float` | Average journey with the change penalty; impossible trips cost a day. |
+
+#### `class Result` (Line 124)
+The published measures for a route set.
+
+### Standalone Functions
+
+| Function | Signature | Description |
+| :--- | :--- | :--- |
+| `instance` | `instance(times: Sequence[Sequence[float]], trips: Sequence[Sequence[float]]) -> Instance` | From square matrices in seconds; a time of 0 or infinity means no street. |
+| `route_pool` | `route_pool(streets: nx.Graph, shortest_only: bool, fewest: int, most: int, choices: int, max_detour: float) -> List[tuple]` | Routes the search may choose from. |
+| `evaluate` | `evaluate(data: Instance, routes: Sequence[tuple]) -> Result` | Rates a route set independently of the search's own arithmetic. |
+| `solve` | `solve(data: Instance, cfg: ConfigManager, routes: int, seconds: float, seed: int, shortest_only: bool, method: Optional[str]) -> List[tuple]` | The best route set one search finds. |
+| `read_matrix` | `read_matrix(path) -> List[List[float]]` | A square matrix of whitespace-separated numbers, one row per non-blank line. |
+| `load` | `load(folder, name: str) -> Instance` | Reads <name>TravelTimes.txt (minutes) and <name>Demand.txt from a folder. |
 
 ---
 
@@ -538,7 +622,7 @@ fallback default recovery, and runtime config access.
 
 ### Classes
 
-#### `class ConfigManager` (Line 126)
+#### `class ConfigManager` (Line 132)
 Manages reading, caching, and validating data/config.json.
 
 | Method | Signature | Description |
@@ -1077,6 +1161,25 @@ Examples:
 
 ---
 
+## Module: [`tools/mandl.py`](file:////home/kimo/Projects/active/train simulation/tools/mandl.py)
+**Description:** Runs the planner's search on Mandl's benchmark network and reports the published measures.
+
+The data is not part of this repository. Put MandlTravelTimes.txt and
+MandlDemand.txt (the files of Mumford's benchmark set) in data/benchmarks/mandl.
+
+Example:
+    python -m tools.mandl --routes 6 --seconds 20 --seeds 10
+
+### Standalone Functions
+
+| Function | Signature | Description |
+| :--- | :--- | :--- |
+| `run` | `run(job: tuple) -> tuple` | (shortest_only, method, seed, result, routes) for one search. |
+| `report` | `report(rows: list) -> None` | One line per method and route choice, averaged over the seeds. |
+| `main` | `main(argv) -> int` | Runs every method with the planner's routes and with any path, and prints the table. |
+
+---
+
 ## Module: [`tools/optimise.py`](file:////home/kimo/Projects/active/train simulation/tools/optimise.py)
 **Description:** Command-line booking-order optimiser.
 
@@ -1194,12 +1297,29 @@ Owns the network, the trains and the simulation.
 | `save_train` | `save_train(self, train_id: int, stops: List[str], color: Tuple[int, int, int], delay_min: int, priority: int) -> bool` | Adds a train, or updates the one with this number. |
 | `delete_train` | `delete_train(self, train_id: int) -> None` | Removes one train. |
 | `clear_trains` | `clear_trains(self) -> None` | Removes every train. |
+| `set_demand` | `set_demand(self, weights: Dict[str, float]) -> bool` | Sets how busy stations are. Only weights other than 1 are stored. |
 | `apply_plan` | `apply_plan(self, trains: Dict[int, RouteConfig]) -> bool` | Replaces the trains with a planned service. |
 | `set_algorithm` | `set_algorithm(self, name: str) -> None` | Chooses the scheduler for the next run. |
 | `set_speed` | `set_speed(self, speed: float) -> None` | Sets simulated minutes per screen frame. |
 | `play_pause` | `play_pause(self) -> None` | Starts, pauses or resumes. |
 | `stop` | `stop(self) -> None` | Ends the run and returns to editing. |
 | `advance_frame` | `advance_frame(self) -> bool` | Moves the simulation on by one screen frame. True if time passed. |
+
+---
+
+## Module: [`ui/demand_dialog.py`](file:////home/kimo/Projects/active/train simulation/ui/demand_dialog.py)
+**Description:** Editing how busy each station is.
+
+### Classes
+
+#### `class DemandDialog` (Line 14)
+One weight per station; a journey's demand is the product of its two ends.
+
+| Method | Signature | Description |
+| :--- | :--- | :--- |
+| `__init__` | `__init__(self, controller: Controller, parent)` | No docstring provided. |
+| `equalise` | `equalise(self) -> None` | Sets every station to 1. |
+| `apply` | `apply(self) -> None` | Stores the weights on the map. |
 
 ---
 
@@ -1303,7 +1423,7 @@ Status of the running trains.
 
 ### Classes
 
-#### `class MainWindow` (Line 32)
+#### `class MainWindow` (Line 33)
 Arranges the views and runs the frame timer.
 
 | Method | Signature | Description |
@@ -1323,6 +1443,7 @@ Arranges the views and runs the frame timer.
 | `toggle_language` | `toggle_language(self) -> None` | Switches between English and Arabic and remembers the choice. |
 | `_sync_language_button` | `_sync_language_button(self) -> None` | No docstring provided. |
 | `plan_service` | `plan_service(self) -> None` | Opens the planner. |
+| `edit_demand` | `edit_demand(self) -> None` | Opens the station demand editor. |
 | `toggle_timeline` | `toggle_timeline(self) -> None` | Shows or hides the timeline. |
 | `_station_clicked` | `_station_clicked(self, name: str) -> None` | No docstring provided. |
 | `_speed_moved` | `_speed_moved(self, value: int) -> None` | No docstring provided. |
@@ -1399,7 +1520,7 @@ them with the current trains, then use or export them.
 
 ### Classes
 
-#### `class PlanDialog` (Line 30)
+#### `class PlanDialog` (Line 34)
 Runs the planner on another thread so the window stays usable.
 
 | Method | Signature | Description |
@@ -1425,7 +1546,7 @@ Edits take effect at once and are remembered.
 
 | Method | Signature | Description |
 | :--- | :--- | :--- |
-| `__init__` | `__init__(self, controller: Controller, open_planner: Callable[[], None])` | No docstring provided. |
+| `__init__` | `__init__(self, controller: Controller, open_planner: Callable[[], None], open_demand: Callable[[], None])` | No docstring provided. |
 | `_field` | `_field(self, variable: variables.Variable)` | No docstring provided. |
 | `sync` | `sync(self) -> None` | Shows the values now in use. |
 | `_enable_groups` | `_enable_groups(self) -> None` | No docstring provided. |

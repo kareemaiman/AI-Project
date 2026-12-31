@@ -25,6 +25,10 @@ ROWS = [  # (label, value from a Measured, unit)
     ("Journeys that are possible", lambda m: m.passengers.served * 100, "%"),
     ("Train held per trip", lambda m: m.hold / 60, "min"),
 ]
+CROWDING_ROWS = [  # Shown when a passenger total is set
+    ("Passengers who do not fit", lambda m: m.passengers.left * 100, "%"),
+    ("Fullest section, share of seats", lambda m: m.passengers.busiest * 100, "%"),
+]
 
 
 class PlanDialog(QDialog):
@@ -133,7 +137,8 @@ class PlanDialog(QDialog):
         self._sync()
 
     def _show(self, plan: Plan) -> None:
-        for label, value, unit in ROWS:
+        crowded = self.ctl.cfg.get("planner", "daily_passengers", 0) > 0
+        for label, value, unit in ROWS + (CROWDING_ROWS if crowded else []):
             cells = [tr(label)]
             for measured in (plan.current, plan.result):
                 cells.append("–" if measured is None else

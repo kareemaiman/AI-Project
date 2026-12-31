@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QButtonGroup, QComboBox, QDialog, QHBoxLayout, QL
 from core.config_manager import ConfigManager
 from ui import dialogs
 from ui.controller import Controller
+from ui.demand_dialog import DemandDialog
 from ui.i18n import bind, is_arabic, retranslate, saved_language, set_language, tr
 from ui.import_dialog import ImportDialog
 from ui.live_panel import LivePanel
@@ -48,7 +49,7 @@ class MainWindow(QMainWindow):
         self.trains = TrainPanel(self.ctl)
         self.live = LivePanel(self.ctl)
         self.timeline = Timeline(self.ctl)
-        self.planner = PlannerPanel(self.ctl, self.plan_service)
+        self.planner = PlannerPanel(self.ctl, self.plan_service, self.edit_demand)
         self.tabs = QTabWidget()
         self.tabs.addTab(self.trains, tr("Trains"))
         self.tabs.addTab(self.live, tr("Live"))
@@ -248,6 +249,10 @@ class MainWindow(QMainWindow):
     def plan_service(self) -> None:
         """Opens the planner."""
         self.run_dialog(PlanDialog(self.ctl, self))
+
+    def edit_demand(self) -> None:
+        """Opens the station demand editor."""
+        self.run_dialog(DemandDialog(self.ctl, self))
 
     def toggle_timeline(self) -> None:
         """Shows or hides the timeline."""
