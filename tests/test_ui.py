@@ -1,228 +1,342 @@
-"""Tests for the pygame interface and the application controller, run headless."""
+"""Tests for the Qt interface, run headless."""
 
 import shutil
 from pathlib import Path
 
-import pygame
-import pygame_gui
 import pytest
+from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
+from PySide6.QtGui import QCloseEvent, QColor, QHelpEvent, QMouseEvent, QWheelEvent
+from PySide6.QtWidgets import QColorDialog, QDialog, QInputDialog, QMessageBox
 
-from core.models import RouteConfig, ScheduleEvent, TrainAgent
-from main import App
-from ui import (SimulatorUI, draw_map, draw_map_background, draw_overlay_info, draw_tab_config,
-                draw_tab_schedules, draw_tab_stats, draw_tab_table, render_gantt_surface)
-from ui.event_handler import MapInteractionHandler
+import main
+from core.models import ScheduleEvent
+from ui import Controller, MainWindow, apply_theme
+from ui.map_view import MapView
+from ui.theme import qcolor, stylesheet
+from ui.timeline import Timeline, TimelineCanvas, clock_text, day_pieces
+from ui.live_panel import LivePanel
+from ui.train_panel import TrainPanel, button, dot_icon
 
 
 @pytest.fixture
-def app(tmp_path):
-    """A running application that saves maps to a temporary folder."""
+def qapp(cfg):
+    application = main.create_app()
+    apply_theme(application, cfg)
+    return application
+
+
+@pytest.fixture
+def maps(tmp_path):
     for source in Path("data/maps").glob("*.json"):
         shutil.copy(source, tmp_path)
-    application = App()
-    application.scenario_mgr.maps_dir = tmp_path
-    yield application
-    pygame.quit()
+    return tmp_path
 
 
-def click(pos, button=1):
-    return pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=pos, button=button)
+@pytest.fixture
+def window(qapp, cfg, maps):
+    """A shown window that saves into a temporary folder and never blocks on a dialog."""
+    win = MainWindow(cfg, str(maps))
+    win.timer.stop()
+    win.confirm = win.trains.confirm = lambda text: True
+    win.trains.ask_fleet = lambda note="": (6, 2, 4)
+    win.show()
+    qapp.processEvents()
+    yield win
+    win.ctl.unsaved = False
+    win.close()
 
 
-def press(app, element):
-    app._handle_button_press(element)
-    app.draw()
+def mouse(view, kind, point, button=Qt.LeftButton):
+    held = Qt.NoButton if kind == QEvent.MouseButtonRelease else button
+    event = QMouseEvent(kind, point, view.mapToGlobal(point), button, held, Qt.NoModifier)
+    {QEvent.MouseButtonPress: view.mousePressEvent, QEvent.MouseMove: view.mouseMoveEvent,
+     QEvent.MouseButtonRelease: view.mouseReleaseEvent}[kind](event)
 
 
-def test_drawing_functions(line, cfg):
-    pygame.init()
-    screen = pygame.Surface((1280, 720))
-    font = pygame.font.SysFont("Arial", 14)
-    g = line("AJB", tracks=2)
-    g.junctions.add("J")
-    background = cfg.get_color("bg")
-    screen.fill(background)
-    draw_map_background(screen, 640, 480, 1.0, 0, 0, cfg)
-    agent = TrainAgent(1, (255, 0, 0), "A", on_network=True, status="MOVING",
-                       current_event=ScheduleEvent(1, "A", "J", 0, 10), visual_pos=(50, 0))
-    hidden = TrainAgent(2, (0, 255, 0), "B", visual_pos=(300, 300))
-    draw_map(screen, g, {1: agent, 2: hidden}, "A", 1.0, lambda x, y: (int(x) + 100, int(y) + 300), font, cfg)
-    assert screen.get_at((150, 300))[:3] == (255, 0, 0)
-    assert screen.get_at((400, 600))[:3] != (0, 255, 0)  # Off-network trains are not drawn
-
-    def draws(function, *args):
-        """True if the call put something on a blank screen."""
-        screen.fill((0, 0, 0))
-        function(screen, *args)
-        return pygame.transform.threshold(None, screen, (0, 0, 0), (0, 0, 0, 0), set_behavior=0) < screen.get_width() * screen.get_height()
-
-    trains = {1: RouteConfig(1, ["A", "B"], (255, 0, 0), priority=1)}
-    rects = []
-    assert draws(draw_tab_config, 900, 350, font, font, font, 1.0, "message", cfg)
-    assert draws(draw_tab_schedules, 900, 350, font, font, font, trains, rects, 1, "note", cfg)
-    assert [tid for _, tid in rects] == [1] and rects[0][0].x >= 900
-    assert draws(draw_tab_stats, 900, 350, font, font, font, 1.0, 2, 3, {1: agent}, 720, cfg)
-    chart = render_gantt_surface(g, [ScheduleEvent(1, "A", "J", 86000, 87000, (9, 9, 200))], font, 350, cfg)
-    assert any(chart.get_at((x, 40))[:3] == (9, 9, 200) for x in range(chart.get_width()))
-    assert draws(draw_tab_table, 900, 350, font, font, chart, 0, 3600, 720, cfg)
-    assert draws(draw_tab_table, 900, 350, font, font, None, 0, 3600, 720, cfg)
-    assert draws(draw_overlay_info, font, 90061, cfg)
-    assert draws(draw_map_background, 640, 480, 1.0, 0, 0, cfg)
+def press(view, point, button=Qt.LeftButton):
+    mouse(view, QEvent.MouseButtonPress, point, button)
+    mouse(view, QEvent.MouseButtonRelease, point, button)
 
 
-def test_widgets(cfg):
-    pygame.init()
-    pygame.display.set_mode((1280, 720))
-    ui = SimulatorUI(pygame_gui.UIManager((1280, 720)), cfg, 1280, 720)
-    x, width, content, tab = ui.get_layout_metrics()
-    assert x + width == 1280 and content == width - 30 and tab == width // 4
-    ui.setup_ui("SCHEDULES", "FIRST_FIT", 2.0, "HUB")
-    assert ui.input_tid.visible and not ui.input_name.visible
-    ui.update_visibility("CONFIG")
-    assert ui.input_name.visible and not ui.input_tid.visible
-    ui.update_stops_dropdown(["B", "A"], "CONFIG")
-    ui.update_stops_dropdown(["A"], "SCHEDULES")
-    pygame.quit()
+def at(view, name):
+    return view.to_screen(*view.ctl.graph.get_pos(name))
 
 
-def test_map_interaction(line):
-    g = line("ABC")
-    handler = MapInteractionHandler()
-    world = lambda x, y: (x, y)
-    assert handler.handle_map_click(click((0, 0)), g, True, 1.0, world)[0] == "A"
-    _, modified, message = handler.handle_map_click(click((200, 0)), g, True, 1.0, world)
-    assert modified and g.graph.has_edge("A", "C") and "Linked" in message
-    handler.handle_map_click(click((0, 0)), g, True, 1.0, world)
-    assert handler.handle_map_click(click((0, 0)), g, True, 1.0, world)[0] is None
-    assert "Deleted Track" in handler.handle_map_click(click((50, 0), 3), g, True, 1.0, world)[2]
-    assert "Deleted Station" in handler.handle_map_click(click((0, 0), 3), g, True, 1.0, world)[2]
-    handler.handle_map_click(click((500, 500)), g, True, 1.0, world)
-    assert handler.is_dragging_map
+def test_theme(cfg, qapp):
+    assert qcolor(cfg, "accent", 10).alpha() == 10
+    assert qcolor(cfg, "accent").name() in stylesheet(cfg)
 
 
-def test_app_camera_maps_and_solvers(app):
-    app.zoom, app.cam_offset_x = 2.0, 10
-    assert app.to_world(*app.to_screen(5, 6)) == (5, 6)
-    app.load_scenario("hub")
-    assert app.scenario_name == "HUB"
-    app.cycle_scenario()
-    assert app.scenario_name != "HUB"
-    app.generate_random_network()
-    assert app.scenario_name == "RANDOM"
-    app.save_current_map()
-    assert "Saved" in app.feedback_message
+def test_controller_maps_and_editing(qapp, cfg, maps):
+    ctl = Controller(cfg, str(maps))
+    messages = []
+    ctl.message.connect(messages.append)
+    ctl.load_map("hub")
+    assert ctl.scenario_name == "HUB" and ctl.editing and ctl.state == "stopped" and not ctl.unsaved
+    assert "HUB" in ctl.map_names()
+
+    assert ctl.add_station("Newtown", 10.4, 20.6) and ctl.graph.get_pos("Newtown") == (10, 21)
+    assert not ctl.add_station("Newtown", 0, 0) and ctl.graph.get_pos("Newtown") == (10, 21)
+    assert not ctl.add_station("  ", 0, 0)
+    other = next(iter(ctl.graph.cached_pos))
+    assert ctl.add_track("Newtown", other)
+    ctl.graph.graph.edges["Newtown", other]["tracks"] = 2
+    assert not ctl.add_track(other, "Newtown") and ctl.graph.graph.edges["Newtown", other]["tracks"] == 2
+    ctl.delete_track("Newtown", other)
+    assert not ctl.graph.graph.has_edge("Newtown", other)
+    ctl.delete_station("Newtown")
+    assert not ctl.graph.has_station("Newtown") and ctl.unsaved
+
+    assert ctl.map_exists("Hub!") and not ctl.map_exists("fresh")
+    assert ctl.save_map("fresh") and ctl.scenario_name == "FRESH" and not ctl.unsaved
+    assert (maps / "fresh.json").exists()
+    ctl.random_map()
+    assert ctl.scenario_name == "RANDOM" and ctl.unsaved and messages
 
 
-def test_app_train_editing_and_simulation(app):
-    app.ui.input_tid.set_text("7")
-    app.ui.input_tcolor.set_text("1,2")
-    app.ui.input_tstart.set_text("3")
-    app.ui.input_tpriority.set_text("9")
-    app.ui.input_troute.set_text("Cairo, Suez")
-    app.add_custom_train()
-    cfg7 = app.train_route_configs[7]
-    assert (cfg7.start_delay, cfg7.priority, cfg7.color) == (180, 3, (255, 70, 70))
-    cfg7.calls = {1: {"dwell": 9}}
-    app.ui.input_troute.set_text("Cairo, Tanta")
-    app.add_custom_train()
-    assert app.train_route_configs[7].calls == {}
-    app.ui.input_troute.set_text("Cairo")
-    app.add_custom_train()
-    assert "Error" in app.feedback_message
-    app.ui.input_tid.set_text("x")
-    app.add_custom_train()
-    assert "Invalid" in app.feedback_message
-
-    app.delete_selected_train()
-    assert "Select" in app.feedback_message
-    app.selected_train = 7
-    app.delete_selected_train()
-    assert 7 not in app.train_route_configs
-
-    app.toggle_simulation()
-    assert app.engine.mode == "RUNNING"
-    app.toggle_simulation()
-    assert app.engine.mode == "EDITOR"
-    app.train_route_configs.clear()
-    app.toggle_simulation()
-    assert "Add train" in app.feedback_message
-    app.graph.add_station("Island", 0, 0)
-    app.train_route_configs[1] = RouteConfig(1, ["Cairo", "Island"], (1, 1, 1))
-    app.toggle_simulation()
-    assert "No route" in app.feedback_message
+def test_controller_trains(qapp, cfg, maps):
+    ctl = Controller(cfg, str(maps))
+    ctl.load_map("EGYPT")
+    assert ctl.next_train_id() == 106
+    assert ctl.save_train(7, ["Cairo", "Suez"], (1, 2, 3), 3, 9)
+    assert (ctl.trains[7].start_delay, ctl.trains[7].priority, ctl.selected_train) == (180, 3, 7)
+    ctl.trains[7].calls = {1: {"dwell": 9}}
+    ctl.save_train(7, ["Cairo", "Suez"], (1, 2, 3), 5, 1)
+    assert ctl.trains[7].calls == {1: {"dwell": 9}}, "Timetable kept while the route is the same"
+    ctl.save_train(7, ["Cairo", "Tanta"], (1, 2, 3), 5, 1)
+    assert ctl.trains[7].calls == {}
+    assert not ctl.save_train(8, ["Cairo"], (1, 1, 1), 0, 2)
+    assert not ctl.save_train(8, ["Cairo", "Atlantis"], (1, 1, 1), 0, 2)
+    ctl.select_train(None)
+    ctl.delete_train(7)
+    assert 7 not in ctl.trains
+    ctl.clear_trains()
+    assert not ctl.trains
 
 
-def test_app_buttons_and_station_entry(app):
-    for button, tab in [(app.ui.btn_tab_schedules, "SCHEDULES"), (app.ui.btn_tab_status, "STATS"),
-                        (app.ui.btn_tab_table, "TABLE"), (app.ui.btn_tab_config, "CONFIG")]:
-        press(app, button)
-        assert app.active_tab == tab
-    zoom = app.zoom
-    press(app, app.ui.btn_zoom_in)
-    press(app, app.ui.btn_zoom_out)
-    assert app.zoom == pytest.approx(zoom)
-    for button in (app.ui.btn_run, app.ui.btn_run, app.ui.btn_add_train, app.ui.btn_save_map,
-                   app.ui.btn_current_trains, app.ui.btn_colors[1][0]):
-        press(app, button)
-    press(app, app.ui.btn_clear_trains)
-    assert not app.train_route_configs
-    press(app, app.ui.btn_scenario)
-    press(app, app.ui.btn_random_map)
+def test_controller_simulation(qapp, cfg, maps):
+    ctl = Controller(cfg, str(maps))
+    ctl.load_map("EGYPT")
+    ctl.set_algorithm("GREEDY")
+    ctl.set_speed(99.0)
+    assert not ctl.advance_frame()
+    ctl.play_pause()
+    assert ctl.state == "running" and ctl.engine.algorithm_name == "GREEDY"
+    assert ctl.advance_frame() and ctl.engine.sim_time == 600, "Capped at ten minutes per frame"
+    ctl.set_algorithm("FIRST_FIT")
+    assert ctl.engine.algorithm_name == "GREEDY", "Changing scheduler mid-run would lose bookings"
+    assert not ctl.save_train(7, ["Cairo", "Suez"], (1, 1, 1), 0, 2)
+    assert not ctl.add_station("Late", 0, 0)
+    ctl.play_pause()
+    assert ctl.state == "paused" and not ctl.advance_frame()
+    ctl.stop()
+    assert ctl.editing and not ctl.train_agents
 
-    app.ui.input_name.set_text("Newtown")
-    app.ui.input_x.set_text("10")
-    app.ui.input_y.set_text("20")
-    app._handle_add_station()
-    assert app.graph.has_station("Newtown")
-    app.ui.input_x.set_text("ten")
-    app._handle_add_station()
-    assert "integers" in app.feedback_message
+    messages = []
+    ctl.message.connect(messages.append)
+    ctl.clear_trains()
+    ctl.play_pause()
+    assert ctl.editing and "Add a train" in messages[-1]
+    ctl.add_station("Island", 0, 0)
+    ctl.save_train(1, ["Cairo", "Island"], (1, 1, 1), 0, 2)
+    ctl.play_pause()
+    assert "No route" in messages[-1]
 
 
-def test_app_events_and_main_loop(app):
-    app.active_tab = "SCHEDULES"
-    app.draw()
-    rect, tid = app.train_list_rects[0]
-    app._handle_mouse_down(click(rect.center), 360)
-    assert app.selected_train == tid
-    app._handle_mouse_down(click((20, 400), 3), 360)
+def test_map_tools(window):
+    view, ctl = window.map, window.ctl
+    assert isinstance(view, MapView)
+    assert view.station_at(at(view, "Cairo")) == "Cairo"
+    middle = (at(view, "Aswan") + at(view, "Luxor")) / 2
+    assert set(view.track_at(middle)) == {"Aswan", "Luxor"}
+    assert view.track_at(QPointF(2, 2)) is None
+    x, y = view.to_world(view.to_screen(5, 6))
+    assert (round(x, 6), round(y, 6)) == (5, 6)
 
-    app.active_tab = "TABLE"
-    pygame.event.clear()
-    for event in (
-        pygame.event.Event(pygame.VIDEORESIZE, w=1000, h=700, size=(1000, 700)),
-        pygame.event.Event(pygame.MOUSEWHEEL, y=-2, x=0),
-        pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=(5, 500), button=1),
-        pygame.event.Event(pygame.MOUSEMOTION, pos=(25, 510)),
-        pygame.event.Event(pygame.MOUSEBUTTONUP, pos=(25, 510), button=1),
-        pygame.event.Event(pygame_gui.UI_DROP_DOWN_MENU_CHANGED, ui_element=None, text="GREEDY"),
-    ):
-        pygame.event.post(event)
-    assert app.handle_events() is True
-    assert app.width == 1000 and app.table_scroll_y == -48 and not app.map_handler.is_dragging_map
+    empty = QPointF(30, 200)
+    view.ask_name = lambda: "Giza"
+    window.set_tool("station")
+    press(view, empty)
+    assert ctl.graph.has_station("Giza")
 
-    for event in (
-        pygame.event.Event(pygame_gui.UI_DROP_DOWN_MENU_CHANGED, ui_element=app.ui.drop_algo, text="GREEDY"),
-        pygame.event.Event(pygame_gui.UI_HORIZONTAL_SLIDER_MOVED, ui_element=app.ui.slider_speed, value=3),
-        pygame.event.Event(pygame_gui.UI_BUTTON_PRESSED, ui_element=app.ui.btn_tab_config),
-        pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN, mod=0, unicode="\r", scancode=40),
-    ):
-        pygame.event.post(event)
-    app.active_tab = "CONFIG"
-    app.handle_events()
-    assert app.engine.algorithm_name == "GREEDY"
+    window.set_tool("link")
+    press(view, at(view, "Giza"))
+    mouse(view, QEvent.MouseMove, at(view, "Cairo"), Qt.NoButton)
+    view.grab()
+    press(view, at(view, "Cairo"))
+    assert ctl.graph.graph.has_edge("Giza", "Cairo")
+    press(view, at(view, "Giza"))
+    press(view, empty + QPointF(50, 50), Qt.RightButton)
+    assert view.link_from is None
 
-    app.toggle_simulation()
-    app.engine.sim_speed = 99.0
-    frames = []
-    original = app.draw
+    window.set_tool("delete")
+    press(view, middle)
+    assert not ctl.graph.graph.has_edge("Aswan", "Luxor")
+    press(view, at(view, "Giza"))
+    assert not ctl.graph.has_station("Giza")
 
-    def draw_then_quit():
-        frames.append(app.engine.sim_time)
-        original()
-        pygame.event.post(pygame.event.Event(pygame.QUIT))
+    window.set_tool("select")
+    before = QPointF(view.offset)
+    mouse(view, QEvent.MouseButtonPress, empty)
+    mouse(view, QEvent.MouseMove, empty + QPointF(20, 10))
+    mouse(view, QEvent.MouseButtonRelease, empty + QPointF(20, 10))
+    assert view.offset - before == QPointF(20, 10)
+    mouse(view, QEvent.MouseButtonPress, empty, Qt.MiddleButton)
+    mouse(view, QEvent.MouseButtonRelease, empty, Qt.MiddleButton)
 
-    app.draw = draw_then_quit
-    with pytest.raises(SystemExit):
-        app.run()
-    assert frames[0] == 600  # Capped at ten steps of one minute per frame
+
+def test_map_view_scaling_labels_and_notices(window):
+    view = window.map
+    anchor = at(view, "Cairo")
+    view.wheelEvent(QWheelEvent(anchor, view.mapToGlobal(anchor), QPoint(0, 0), QPoint(0, 120),
+                                Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False))
+    assert view.station_at(anchor) == "Cairo", "Zooming keeps the point under the cursor"
+    view.zoom(0.5)
+    view.fit()
+    areas = list(view.label_areas(view.fontMetrics()).values())
+    assert areas and not any(a.intersects(b) for i, a in enumerate(areas) for b in areas[i + 1:])
+    view.show_message("Hello")
+    assert view.toast.isVisible() and view.toast.text() == "Hello"
+    view.resize(500, 400)
+    window.ctl.graph.clear()
+    view.fit()
+    view.refresh()
+    assert view.scale == 1.0 and not view.grab().isNull()
+
+
+def test_station_name_dialog(window, monkeypatch):
+    monkeypatch.setattr(QInputDialog, "exec", lambda self: self.setTextValue("Typed") or QDialog.Accepted)
+    assert window.map._ask_station_name() == "Typed"
+    assert window.ask_save_name() == "Typed"
+    monkeypatch.setattr(QInputDialog, "exec", lambda self: QDialog.Rejected)
+    assert window.map._ask_station_name() is None and window.ask_save_name() is None
+
+
+def test_train_panel(window, monkeypatch):
+    panel, ctl = window.trains, window.ctl
+    assert isinstance(panel, TrainPanel) and panel.list.count() == 5
+    panel.list.setCurrentRow(2)
+    original = list(ctl.trains[103].stops)
+    assert panel.route() == original and "Port Said" in original
+    panel.save()
+    assert ctl.trains[103].stops == original, "Saving an unchanged train changes nothing"
+
+    panel.add_stop("Beni Suef")
+    press(window.map, at(window.map, "Minya"))
+    panel.add_stop("Minya")  # The same station twice in a row is ignored
+    assert panel.route() == original + ["Beni Suef", "Minya"]
+    panel.remove_stop()
+    panel.save()
+    assert ctl.trains[103].stops == original + ["Beni Suef"]
+
+    panel.btn_new.click()
+    assert panel.train_id == 106 and panel.route() == [] and not panel.btn_delete.isVisible()
+    panel.add_stop("Cairo")
+    panel.add_stop("Suez")
+    panel.set_color(ctl.cfg.get_preset_train_colors()[1])
+    monkeypatch.setattr(QColorDialog, "getColor", lambda *a: QColor(9, 8, 7))
+    panel.pick_color()
+    panel.delay.setValue(4)
+    panel.btn_save.click()
+    assert (ctl.trains[106].color, ctl.trains[106].start_delay) == ((9, 8, 7), 240)
+    panel.btn_delete.click()
+    assert 106 not in ctl.trains
+    ctl.select_train(101)
+    assert panel.list.currentRow() == 0
+    panel.clear_all()
+    assert not ctl.trains and panel.list.count() == 0
+    assert not dot_icon((1, 2, 3)).isNull()
+    calls = []
+    button("Go", lambda: calls.append(1)).click()
+    assert calls == [1]
+
+
+def test_confirm_dialogs(qapp, cfg, maps, monkeypatch):
+    win = MainWindow(cfg, str(maps))
+    win.timer.stop()
+    monkeypatch.setattr(QMessageBox, "exec", lambda self: QMessageBox.No)
+    assert not win.confirm("?") and not win.trains.confirm("?")
+    win.trains.clear_all()
+    assert win.ctl.trains, "Declining keeps the trains"
+    win.ctl.add_station("Unsaved", 0, 0)
+    win.open_map("HUB")
+    win.random_map()
+    assert win.ctl.scenario_name == "EGYPT" and win.map_pick.currentText() == "EGYPT"
+    event = QCloseEvent()
+    win.closeEvent(event)
+    assert not event.isAccepted()
+    win.ask_save_name = lambda: "hub"
+    saved = (maps / "hub.json").read_text()
+    win.save_map()
+    assert (maps / "hub.json").read_text() == saved, "Declining does not overwrite"
+
+
+def test_window_run_controls(window, qapp):
+    ctl = window.ctl
+    window.btn_play.click()
+    assert ctl.state == "running" and window.tabs.currentWidget() is window.live
+    assert not window.tool_buttons["link"].isEnabled() and not window.scheduler.isEnabled()
+    window.set_tool("delete")
+    assert window.map.tool == "select"
+    for _ in range(12):
+        window.tick()
+    assert window.frames == 12 and window.clock.text() == "Day 1  00:12"
+    assert window.live.table.topLevelItemCount() == 5
+    assert isinstance(window.live, LivePanel) and "trips booked" in window.live.summary.text()
+    window.live.table.setCurrentItem(window.live.table.topLevelItem(1))
+    assert ctl.selected_train == 102
+    window.map.grab()
+    moving = next(t for t, a in ctl.train_agents.items() if a.on_network)
+    spot = window.map.to_screen(*ctl.train_agents[moving].visual_pos)
+    assert window.map.train_at(spot) is not None
+    press(window.map, spot)
+    ctl.engine.unroutable_trains.add(101)
+    window.live.refresh()
+    assert window.live.table.topLevelItem(0).text(1) == "No route"
+
+    window.btn_play.click()
+    assert "Resume" in window.btn_play.text()
+    window.tick()
+    assert window.frames == 12
+    window.btn_stop.click()
+    assert ctl.editing and "Play" in window.btn_play.text() and window.live.table.topLevelItemCount() == 0
+    window.speed.setValue(30)
+    assert ctl.engine.sim_speed == 3.0 and window.speed_label.text() == "3×"
+    window.scheduler.activated.emit(1)
+    assert ctl.engine.algorithm_name == "GREEDY"
+    window.btn_timeline.click()
+    assert not window.timeline.isVisible()
+
+
+def test_window_map_controls(window, maps):
+    window.open_map("HUB")
+    assert window.ctl.scenario_name == "HUB"
+    window.ask_save_name = lambda: "mine"
+    window.btn_save.click()
+    assert (maps / "mine.json").exists() and window.map_pick.currentText() == "MINE"
+    window.btn_random.click()
+    assert window.map_pick.currentText() == "RANDOM"
+
+
+def test_timeline(window):
+    timeline, ctl = window.timeline, window.ctl
+    assert isinstance(timeline, Timeline) and isinstance(timeline.canvas, TimelineCanvas)
+    canvas = timeline.canvas
+    assert clock_text(90061) == "01:01"
+    night = ScheduleEvent(1, "Luxor", "Aswan", 86000, 87000, (9, 9, 200))
+    assert day_pieces(night) == [(86000, 86400), (0, 600)]
+    ctl.planned_events.append(night)
+    canvas.rebuild()
+    image = canvas.grab().toImage()
+    bar, event = canvas.bars[0]
+    assert event is night and image.pixelColor(bar.center().toPoint()) == QColor(9, 9, 200)
+    text = canvas.describe(bar.center().x(), bar.center().y())
+    assert "Train 1" in text and canvas.describe(0, 0) == ""
+    for point in (bar.center().toPoint(), QPoint(1, 1)):
+        assert canvas.event(QHelpEvent(QEvent.ToolTip, point, canvas.mapToGlobal(point)))
+    assert canvas.x_of(0) < canvas.x_of(3600)
+
+
+def test_main(monkeypatch, qapp):
+    monkeypatch.setattr(main.QApplication, "exec", lambda self: 0)
+    assert main.main() == 0

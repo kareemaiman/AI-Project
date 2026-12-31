@@ -55,7 +55,9 @@ def main() -> int:
         )
         if tests.returncode:
             return tests.returncode
-        subprocess.run(base + ["json", f"--data-file={data}", "-o", report, "-q"], cwd=ROOT, check=True)
+        # PySide6 reports code from files that do not exist on disk
+        subprocess.run(base + ["json", "-i", f"--data-file={data}", "-o", report, "-q",
+                               "--omit=*shibokensupport*,*signature_bootstrap*"], cwd=ROOT, check=True)
         results = json.loads(Path(report).read_text())
 
     measured = {(ROOT / name).resolve(): info for name, info in results["files"].items()}

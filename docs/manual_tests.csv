@@ -1,22 +1,29 @@
 Test_ID,Category,Description,Preconditions,Action_Steps,Expected_Result,Status
-TC-001,UI_Interaction,Tab Navigation,Application launched in EDITOR mode,"Click CONFIG, SCHED, STATS, TABLE tabs sequentially",Appropriate panels and UI controls display without overlap or lingering elements,NOT RERUN
-TC-002,UI_Interaction,Window Resizing,Application running,Resize application window (e.g. from 1280x720 to 1600x900),UI layout adapts and repositioned panels/inputs retain state without crash,NOT RERUN
-TC-003,Editor,Station Creation,CONFIG tab active,"Enter Station Name 'Giza', X '500', Y '300', press Enter",Station node appears on map and appears in Station dropdown,NOT RERUN
-TC-004,Editor,Track Creation,CONFIG tab active,Click station A then click station B,Bi-directional track segment line renders between stations,NOT RERUN
-TC-005,Editor,Station Deletion,CONFIG tab active,Right-click an existing station node,Station and all attached track segments are cleanly removed,NOT RERUN
-TC-006,Editor,Track Deletion,CONFIG tab active,Right-click an existing track line,Track segment is cleanly removed from graph model,NOT RERUN
-TC-007,Schedule_Management,Add Custom Train,SCHED tab active,"Enter ID '201', select stops 'Cairo, Alexandria', click ADD / UPDATE TRAIN",Train appears in manifest list with correct color and stops,NOT RERUN
-TC-008,Schedule_Management,Delete Selected Train,SCHED tab active,"Click train in manifest list, click CLEAR SELECTED",Selected train is removed from manifest list without crash,NOT RERUN
-TC-009,Schedule_Management,Safe Delete Without Selection,SCHED tab active,Click CLEAR SELECTED when no train is selected,Application displays warning/handles gracefully without KeyError crash,NOT RERUN
-TC-010,Scenario_Management,Cycle JSON Maps,CONFIG tab active,Click MAP button to cycle through all discovered JSON maps in data/maps/,Scenario topology and default train manifest reload smoothly from JSON,NOT RERUN
-TC-011,Scenario_Management,Save Custom Map to JSON,CONFIG tab active,"Edit map, click SAVE MAP JSON",Custom map JSON is written to data/maps/ and dynamically added to scenario list,NOT RERUN
-TC-012,Generators,Generate Random Railway Map,CONFIG tab active,Click GENERATE RANDOM MAP,Procedural connected MST topology and random train fleet are generated,NOT RERUN
-TC-013,Algorithms,Choose Deconfliction Solver,CONFIG tab active,"Pick FIRST_FIT, GREEDY, PRIORITY_EDF and DYNAMIC_REROUTE from the dropdown",Selected solver is used for the next run,NOT RERUN
+TC-001,UI_Interaction,Tab Navigation,Application launched,Click the Trains and Live tabs; press Play and Stop,Panels switch without overlap; Play opens the Live tab,NOT RERUN
+TC-002,UI_Interaction,Window Resizing,Application running,Resize the window and drag the splitters,"Map, side panel and timeline resize without clipping controls",NOT RERUN
+TC-003,Editor,Station Creation,Simulation stopped,"Pick Add station, click the map, type 'Giza'",Station appears where clicked and in the stop list,NOT RERUN
+TC-004,Editor,Track Creation,Simulation stopped,"Pick Add track, click station A then station B",A track is drawn between them,NOT RERUN
+TC-005,Editor,Station Deletion,Simulation stopped,"Pick Delete, click a station",Station and its tracks are removed,NOT RERUN
+TC-006,Editor,Track Deletion,Simulation stopped,"Pick Delete, click a track",The track is removed,NOT RERUN
+TC-007,Schedule_Management,Add Custom Train,Trains tab,"Click + New train, add Cairo and Alexandria, click Add train",Train appears in the list with its colour and route,NOT RERUN
+TC-008,Schedule_Management,Delete Selected Train,Trains tab,"Select a train, click Delete train",The train is removed,NOT RERUN
+TC-009,Schedule_Management,Safe Delete Without Selection,Trains tab,Click + New train,No Delete train button is shown,NOT RERUN
+TC-010,Scenario_Management,Cycle JSON Maps,Simulation stopped,Pick each map in the Map list,Network and trains load and fit the view,NOT RERUN
+TC-011,Scenario_Management,Save Custom Map to JSON,Simulation stopped,"Edit the map, click Save…, accept a name",JSON is written to data/maps/ and listed; an existing name asks before replacing,NOT RERUN
+TC-012,Generators,Generate Random Railway Map,Simulation stopped,Click Random,A connected network and trains are generated,NOT RERUN
+TC-013,Algorithms,Choose Deconfliction Solver,Simulation stopped,Pick each entry in the Scheduler list,Selected scheduler is used for the next run,NOT RERUN
 TC-014,Pathfinding,Graph Path Algorithms,Valid railway graph,"Execute BFS, DFS, Dijkstra, and Floyd-Warshall path algorithms",Pathfinders compute optimal or alternative hop routes without errors,NOT RERUN
 TC-015,Deconfliction,Opposing Single Track Conflict,Two trains on single track with opposite directions,Start simulation with trains scheduled on conflicting paths,Scheduler delays departure of second train; zero head-on collisions,NOT RERUN
-TC-016,Gantt_Chart,24-Hour Timeline Rendering,Simulation running or planned,"Open TABLE tab, scroll mouse wheel up/down",Gantt timeline bars render correctly with day-wrap boundary handling,NOT RERUN
+TC-016,Gantt_Chart,24-Hour Timeline Rendering,Simulation running,Scroll the timeline and hover a bar,"Bars show train, section and times; red line follows the clock",NOT RERUN
 TC-017,Configuration,Data-Driven Fallback Recovery,Corrupted data/config.json,Launch application with missing/invalid config.json,ConfigManager falls back gracefully to defaults and regenerates config file,NOT RERUN
 TC-018,Logging,Structured Rotating Logging,Application running,Perform operations and inspect smart_rail.log,Structured log entries with timestamps and severity levels are recorded,NOT RERUN
 TC-019,Documentation,Automated Functions Parser,Codebase modified,Run 'python scripts/parse_functions.py',functions.md updates automatically across all subpackages,NOT RERUN
-TC-020,Scenario_Management,Large Real Map,CONFIG tab active,Cycle to CAIRO_ALEXANDRIA; zoom and pan,Labels do not overprint; parallel tracks show as two lines,NOT RERUN
-TC-021,Deconfliction,Real Map Simulation,CAIRO_ALEXANDRIA loaded,"Add trains Ramses Station to Misr Train Station and back, then start",Trains run without collisions and STATS updates,NOT RERUN
+TC-020,Scenario_Management,Large Real Map,Simulation stopped,Open CAIRO_ALEXANDRIA; zoom and pan,Labels do not overprint; parallel tracks show as two lines,NOT RERUN
+TC-021,Deconfliction,Real Map Simulation,CAIRO_ALEXANDRIA loaded,"Add trains Ramses Station to Misr Train Station and back, then press Play",Trains run without collisions and the Live tab updates,NOT RERUN
+TC-022,Editor,Undo,Simulation stopped,"Delete a station, then press Ctrl+Z",Station and its tracks come back,NOT RERUN
+TC-023,Import,Import a City,Internet connection,"Click Import, search 'Alexandria, Egypt', pick a match, press Import",A new map file is written and opened; the window stays responsive,NOT RERUN
+TC-024,UI_Interaction,Arabic Mode,Application running,"Click العربية, use every tab, then restart the app",Text is Arabic and laid out right to left; station names are Arabic where known; the choice is remembered,NOT RERUN
+TC-025,Generators,Random Trains,A map is open and stopped,"Trains tab, click Random…, choose 10 trains with 3 to 5 stations",Ten trains appear with routes of 3 to 5 stations; Undo restores the old ones,NOT RERUN
+TC-026,UI_Interaction,Selection,Simulation stopped,"Click a station, a track, a train in the list, then empty space",Each is highlighted (a train shows its route); clicking empty space clears it,NOT RERUN
+TC-027,Planner,Plan a Service,EGYPT open and stopped,"Click Plan service…, press Find plan, then Use this plan and Play",A comparison and line list appear; the planned trains run and Undo restores the old ones,NOT RERUN
+TC-028,Planner,Change Planner Variables,Simulation stopped,"Open the Planner tab, pick Evolution, change a value, restart the app, then press Reset to defaults",The value and method are remembered after restart and Reset restores them,NOT RERUN

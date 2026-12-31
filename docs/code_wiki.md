@@ -12,7 +12,7 @@
 
 ## 2. Technical Stack
 * **Language:** Python 3.10+; optional `ortools`
-* **GUI & Graphics Engine:** `pygame` (v2.5+), `pygame_gui` (v0.6.9+)
+* **GUI & Graphics Engine:** `PySide6` (Qt 6.6+)
 * **Graph Modeling:** `networkx` (v3.0+)
 * **Configuration & Serialization:** JSON schema with multi-layer fallback validation
 * **Logging:** Centralized rotating file handler (`smart_rail.log`) and console streams
@@ -31,7 +31,7 @@
 ├── tools/               # Command-line programs: python -m tools.<name>
 ├── importers/           # OpenStreetMap, GTFS and railML import
 ├── generators/          # Random network generator
-├── ui/                  # Pygame widgets, drawing and mouse handling
+├── ui/                  # Qt window, map view, panels and timeline
 ├── data/                # config.json and maps/
 ├── tests/               # Unit, integration and randomised tests
 └── docs/                # Guides, session reports, todo list, screenshots, archive
@@ -45,7 +45,7 @@
 | `tools/` | `check_schedules`, `simulate`, `optimise`, `validate`, `import_map` |
 | `importers/` | `osm`, `gtfs`, `railml`, `common` |
 | `generators/` | `map_generator` |
-| `ui/` | `ui_widgets`, `ui_views`, `event_handler` |
+| `ui/` | `main_window`, `controller`, `map_view`, `map_paint`, `train_panel`, `live_panel`, `timeline`, `theme`, `import_dialog`, `plan_dialog`, `fleet_dialog`, `i18n`, `arabic`, `dialogs` |
 | `data/maps/` | `egypt`, `cairo_alexandria` (OpenStreetMap), `hub`, `london`, `empty` |
 
 `scripts/` (function catalog, screenshots, PDF report) is kept locally and is not in the repository.
@@ -70,7 +70,7 @@
 ## 5. Data-Driven Architecture & Persistence
 1. **`data/config.json`:** Controls all UI layout coordinates, simulation speed multipliers, colors, logging levels, and typography without hardcoded magic constants.
 2. **`data/maps/*.json`:** Any `.json` file added to `data/maps/` is dynamically detected and selectable in the simulator UI.
-3. **Custom Map Export:** Clicking `SAVE MAP JSON` in the editor saves the current canvas topology and train fleet directly to `data/maps/<name>.json`.
+3. **Custom Map Export:** **Save…** in the top bar saves the current canvas topology and train fleet directly to `data/maps/<name>.json`.
 
 ---
 
@@ -82,3 +82,7 @@
 
 ## 7. Testing
 `python -m pytest tests` runs the tests; `python tests/check_coverage.py` also requires every function and class to be exercised. Install `requirements-exact.txt` first, or the CP-SAT tests are skipped and that check fails. See the [operator guide](operator_guide.md) for the tools and limits.
+
+## Service planner
+`analysis/service_model.py` rates a set of lines for passengers, `analysis/lines.py` times them, `analysis/planner.py` searches, and `analysis/plan_check.py` books the result and measures it. `analysis/evolution.py` and `analysis/surrogate.py` are the evolutionary and learned-model searches, `analysis/variables.py` lists every adjustable number, and `ui/planner_panel.py` is the tab.
+`analysis/parallel.py` runs several searches side by side. The experiments are written up in [reports/planner-experiments.md](reports/planner-experiments.md).
