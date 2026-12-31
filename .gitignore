@@ -32,3 +32,5 @@ data/imports/
 # The user's interface choices
 data/preferences.json
 data/planner_settings.json
+# Benchmark data fetched from elsewhere
+data/benchmarks/

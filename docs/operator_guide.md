@@ -123,13 +123,26 @@ your own map with `python -m tools.benchmark egypt:8 --seconds 20 --seeds 3`.
 
 What the figures assume:
 
-- There is no passenger data. Every pair of stations counts equally, unless a
-  station in the map file has a `"demand"` weight (default 1; 0 means nobody).
+- There is no passenger data. Every pair of stations counts equally unless you
+  set station weights (**Planner** tab, **Station demand…**; 1 is normal, 0
+  means nobody). They are saved with the map.
+- Trains only fill up if you give **Passengers a day** (or `--passengers`). Then
+  set **Passengers per train**, and how much busier the busiest hour is than the
+  average. The defaults (1000 seats, flat day) are placeholders, not data.
+  Riders who do not fit cost 120 minutes each. They are not sent another way,
+  and lines sharing a track do not share the load, so treat the figures as a
+  sign of where seats run short, not a forecast. Counting loads roughly halves
+  the number of plans tried in the same time.
 - Passengers arrive at random, take the line that looks quickest, and a change
   costs 5 minutes on top of the wait. Lines sharing a section are not combined.
 - Averages cover a whole 24-hour day of service.
 - Trains call at every station on their line. There are no express patterns,
   depots, crew limits or rush hours.
+- A line may follow any of the 5 quickest paths between its ends, up to 1.5
+  times the quickest (**Routes tried per station pair**, **Longest detour**). On
+  20-second searches over 10 seeds this improved the score on Cairo-Alexandria
+  (261 to 248) and London (606 to 587) but made Egypt worse (536 to 552), where
+  trains held each other up more. Try 1 if held time is high.
 - Only a limited number of candidate routes is considered. Every station with
   track is on at least one of them.
 - The search is a heuristic. It finds good plans, not provably the best, and a

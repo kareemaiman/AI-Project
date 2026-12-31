@@ -94,7 +94,7 @@ def measure(graph: RailwayGraph, trains: Dict[int, RouteConfig], cfg: ConfigMana
 
     services = []
     for stops in {key[0] for key in departures}:
-        waits, times = [], []
+        waits, times, counts = [], [], []
         for i in range(len(stops) - 1):
             seen = sorted(departures.get((stops, i), []))
             if not seen:
@@ -102,9 +102,11 @@ def measure(graph: RailwayGraph, trains: Dict[int, RouteConfig], cfg: ConfigMana
             gaps = [b - a for a, b in zip(seen, seen[1:])] + [seen[0] + DAY - seen[-1]]
             waits.append(sum(g * g for g in gaps) / (2 * DAY))  # Average wait for a random arrival
             times.append(sum(rides[(stops, i)]) / len(rides[(stops, i)]))
-        services.append(Service(list(stops[:len(times) + 1]), waits, times))
+            counts.append(len(seen))
+        services.append(Service(list(stops[:len(times) + 1]), waits, times,
+                                min(counts, default=0)))
     settings = cfg.data["planner"]
-    rated = score(Demand(graph), services, detail=True, penalty=settings["change_penalty_seconds"],
+    rated = score(Demand(graph, settings=settings), services, detail=True, penalty=settings["change_penalty_seconds"],
                   unserved=3600 * settings["unserved_hours"])
     hold = sum(holds) / len(holds) if holds else 0.0
     return Measured(rated, hold, len(engine.violations), events, settings["hold_weight"])

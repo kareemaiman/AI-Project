@@ -15,7 +15,8 @@ from ui.train_panel import button
 class PlannerPanel(QWidget):
     """Edits take effect at once and are remembered."""
 
-    def __init__(self, controller: Controller, open_planner: Callable[[], None]):
+    def __init__(self, controller: Controller, open_planner: Callable[[], None],
+                 open_demand: Callable[[], None]):
         super().__init__()
         self.ctl, cfg = controller, controller.cfg
         self.defaults = variables.snapshot(cfg)
@@ -48,6 +49,8 @@ class PlannerPanel(QWidget):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         scroll.setWidget(body)
         outer.addWidget(scroll, 1)
+        self.btn_demand = button("Station demand…", open_demand)
+        outer.addWidget(self.btn_demand)
 
         actions = QHBoxLayout()
         self.btn_reset = button("Reset to defaults", self.reset)

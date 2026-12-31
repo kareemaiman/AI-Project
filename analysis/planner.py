@@ -11,6 +11,7 @@ import time
 from typing import Callable, List, Optional, Tuple
 import networkx as nx
 from analysis.lines import Line, Timing
+from analysis.routes import alternatives
 from analysis.service_model import Demand, score
 from core.config_manager import ConfigManager
 from core.models import RailwayGraph
@@ -29,7 +30,7 @@ class Search:
         n = len(everyone.stations)
         most = self.settings["sample_origins"]  # Larger networks are rated from this many stations
         sample = self.rng.sample(range(n), most) if n > most else None
-        self.demand = Demand(graph, sample)
+        self.demand = Demand(graph, sample, self.settings)
         self.candidates = self._candidates(graph)
         self.best: List[Tuple[float, tuple]] = []  # Cheapest distinct plans seen
         self.rated = 0  # Plans rated so far
@@ -66,7 +67,21 @@ class Search:
                 break  # What is left has no track to anywhere
             chosen.append(best)
             missing -= set(best)
-        return chosen
+        return chosen + self._detours(graph, chosen)
+
+    def _detours(self, graph: RailwayGraph, chosen: list) -> list:
+        """Other sensible ways between the ends of the candidates, where the map has any."""
+        count = self.settings["route_choices"]
+        if count < 2:
+            return []
+        known, extra = set(chosen) | {c[::-1] for c in chosen}, []
+        for route in chosen:
+            for path in alternatives(graph.graph, route[0], route[-1], count, self.settings["max_detour"]):
+                stops = tuple(n for n in path if n not in graph.junctions)
+                if stops not in known:
+                    known |= {stops, stops[::-1]}
+                    extra.append(stops)
+        return extra
 
     def cost(self, lines: tuple) -> float:
         """Average passenger cost of a plan, remembering the best ones."""

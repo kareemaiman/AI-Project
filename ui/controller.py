@@ -284,6 +284,18 @@ class Controller(QObject):
             self.trains_changed.emit()
             self.message.emit(tr("All trains deleted."))
 
+    def set_demand(self, weights: Dict[str, float]) -> bool:
+        """Sets how busy stations are. Only weights other than 1 are stored."""
+        chosen = {name: value for name, value in weights.items() if value != 1.0}
+        if not self.editing or chosen == self.graph.demand:
+            return False
+        self._remember()
+        self.graph.demand.clear()
+        self.graph.demand.update(chosen)
+        self.unsaved = True
+        self.network_changed.emit()
+        return True
+
     def apply_plan(self, trains: Dict[int, RouteConfig]) -> bool:
         """Replaces the trains with a planned service."""
         if not self.editing or not trains:
