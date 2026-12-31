@@ -5,506 +5,603 @@
     {
       "name": "Abu Hummus",
       "x": 356,
-      "y": 162
+      "y": 162,
+      "local_name": "أبو حمص"
     },
     {
       "name": "Abu Zaabal Al-Balad",
       "x": 790,
-      "y": 566
+      "y": 566,
+      "local_name": "ابو زعبل البلد"
     },
     {
       "name": "Al Khanka",
       "x": 794,
-      "y": 583
+      "y": 583,
+      "local_name": "الخانكة"
     },
     {
       "name": "Al Manashi",
       "x": 690,
-      "y": 602
+      "y": 602,
+      "local_name": "المناشي"
     },
     {
       "name": "Al Shin",
       "x": 600,
-      "y": 198
+      "y": 198,
+      "local_name": "الشين"
     },
     {
       "name": "Al Shuhada",
       "x": 600,
-      "y": 402
+      "y": 402,
+      "local_name": "محطة الشهداء"
     },
     {
       "name": "Al Wardian",
       "x": 595,
-      "y": 546
+      "y": 546,
+      "local_name": "الوردين"
     },
     {
       "name": "Al Zahria Station",
       "x": 213,
-      "y": 93
+      "y": 93,
+      "local_name": "محطة الظاهرية"
     },
     {
       "name": "Al-Bagur",
       "x": 658,
-      "y": 477
+      "y": 477,
+      "local_name": "الباجور"
     },
     {
       "name": "Al-Farz Station",
       "x": 753,
-      "y": 644
+      "y": 644,
+      "local_name": "محطة الفرز للسكة الحديد"
     },
     {
       "name": "Al-Hadra",
       "x": 198,
-      "y": 105
+      "y": 105,
+      "local_name": "الحضرة"
     },
     {
       "name": "Al-Khatatba",
       "x": 567,
-      "y": 513
+      "y": 513,
+      "local_name": "الخطاطبة"
     },
     {
       "name": "Al-Mahalla Al-Kubra",
       "x": 713,
-      "y": 218
+      "y": 218,
+      "local_name": "المحلة الكبرى"
     },
     {
       "name": "Al-Mansura",
       "x": 804,
-      "y": 181
+      "y": 181,
+      "local_name": "المنصورة"
     },
     {
       "name": "Al-Metras",
       "x": 174,
-      "y": 126
+      "y": 126,
+      "local_name": "المتراس"
     },
     {
       "name": "Al-Noqrashi",
       "x": 219,
-      "y": 83
+      "y": 83,
+      "local_name": "النقراشى"
     },
     {
       "name": "Al-Qasabi",
       "x": 509,
-      "y": 76
+      "y": 76,
+      "local_name": "القصابي"
     },
     {
       "name": "Asafra Station",
       "x": 231,
-      "y": 72
+      "y": 72,
+      "local_name": "محطة العصافرة"
     },
     {
       "name": "Ashmoun",
       "x": 634,
-      "y": 542
+      "y": 542,
+      "local_name": "أشمون"
     },
     {
       "name": "Bakous",
       "x": 215,
-      "y": 91
+      "y": 91,
+      "local_name": "باكوس"
     },
     {
       "name": "Banha",
       "x": 718,
-      "y": 466
+      "y": 466,
+      "local_name": "بنها"
     },
     {
       "name": "Bashteel",
       "x": 719,
-      "y": 652
+      "y": 652,
+      "local_name": "بشتيل"
     },
     {
       "name": "Bilqas",
       "x": 790,
-      "y": 103
+      "y": 103,
+      "local_name": "بلقاس"
     },
     {
       "name": "Birket Al-Saba",
       "x": 675,
-      "y": 379
+      "y": 379,
+      "local_name": "بركة السبع"
     },
     {
       "name": "Damanhur",
       "x": 422,
-      "y": 187
+      "y": 187,
+      "local_name": "دمنهور"
     },
     {
       "name": "Desouk",
       "x": 493,
-      "y": 140
+      "y": 140,
+      "local_name": "دسوق"
     },
     {
       "name": "Difrah",
       "x": 655,
-      "y": 335
+      "y": 335,
+      "local_name": "دفرة"
     },
     {
       "name": "El Santa",
       "x": 693,
-      "y": 333
+      "y": 333,
+      "local_name": "محطة السنطة"
     },
     {
       "name": "El-Ma'addieh",
       "x": 299,
-      "y": 74
+      "y": 74,
+      "local_name": "المعدية"
     },
     {
       "name": "El-Tabyah",
       "x": 262,
-      "y": 68
+      "y": 68,
+      "local_name": "الطابية"
     },
     {
       "name": "El-Tarh",
       "x": 280,
-      "y": 74
+      "y": 74,
+      "local_name": "الطرح"
     },
     {
       "name": "Fuwah",
       "x": 456,
-      "y": 102
+      "y": 102,
+      "local_name": "فوة"
     },
     {
       "name": "Gheprial",
       "x": 217,
-      "y": 88
+      "y": 88,
+      "local_name": "غبريال"
     },
     {
       "name": "Idku",
       "x": 352,
-      "y": 60
+      "y": 60,
+      "local_name": "إدكو"
     },
     {
       "name": "Imbaba",
       "x": 733,
-      "y": 649
+      "y": 649,
+      "local_name": "إمبابه"
     },
     {
       "name": "Ityai Al-Barud",
       "x": 503,
-      "y": 260
+      "y": 260,
+      "local_name": "إتاي البارود"
     },
     {
       "name": "Junction 10",
       "x": 716,
       "y": 461,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 10"
     },
     {
       "name": "Junction 13",
       "x": 735,
       "y": 596,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 13"
     },
     {
       "name": "Junction 15",
       "x": 753,
       "y": 643,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 15"
     },
     {
       "name": "Junction 16",
       "x": 749,
       "y": 637,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 16"
     },
     {
       "name": "Junction 17",
       "x": 747,
       "y": 654,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 17"
     },
     {
       "name": "Junction 21",
       "x": 165,
       "y": 173,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 21"
     },
     {
       "name": "Junction 22",
       "x": 752,
       "y": 646,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 22"
     },
     {
       "name": "Junction 24",
       "x": 546,
       "y": 368,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 24"
     },
     {
       "name": "Junction 25",
       "x": 681,
       "y": 260,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 25"
     },
     {
       "name": "Junction 26",
       "x": 644,
       "y": 309,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 26"
     },
     {
       "name": "Junction 28",
       "x": 223,
       "y": 103,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 28"
     },
     {
       "name": "Junction 29",
       "x": 643,
       "y": 312,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 29"
     },
     {
       "name": "Junction 3",
       "x": 216,
       "y": 100,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 3"
     },
     {
       "name": "Junction 30",
       "x": 721,
       "y": 655,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 30"
     },
     {
       "name": "Junction 5",
       "x": 714,
       "y": 460,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 5"
     },
     {
       "name": "Junction 6",
       "x": 803,
       "y": 177,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 6"
     },
     {
       "name": "Junction 7",
       "x": 720,
       "y": 464,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 7"
     },
     {
       "name": "Junction 8",
       "x": 677,
       "y": 261,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 8"
     },
     {
       "name": "Junction 9",
       "x": 215,
       "y": 104,
-      "junction": true
+      "junction": true,
+      "local_name": "تقاطع 9"
     },
     {
       "name": "Kafr Abu Daud",
       "x": 650,
-      "y": 325
+      "y": 325,
+      "local_name": "كفر أبو داوود"
     },
     {
       "name": "Kafr Al-Batanun",
       "x": 632,
-      "y": 395
+      "y": 395,
+      "local_name": "كفر البتانون"
     },
     {
       "name": "Kafr Al-Sheikh",
       "x": 617,
-      "y": 150
+      "y": 150,
+      "local_name": "كفر الشيخ"
     },
     {
       "name": "Kafr Al-Zaiyat",
       "x": 566,
-      "y": 291
+      "y": 291,
+      "local_name": "كفر الزيات"
     },
     {
       "name": "Kafr El-Dauwar",
       "x": 282,
-      "y": 140
+      "y": 140,
+      "local_name": "كفر الدوار"
     },
     {
       "name": "Kom Hamada",
       "x": 517,
-      "y": 321
+      "y": 321,
+      "local_name": "كوم حمادة"
     },
     {
       "name": "Kom al Tawil",
       "x": 679,
-      "y": 107
+      "y": 107,
+      "local_name": "كوم الطويل"
     },
     {
       "name": "Kunaiyisa Station",
       "x": 652,
-      "y": 241
+      "y": 241,
+      "local_name": "محطة كنيسة"
     },
     {
       "name": "Maamoura",
       "x": 250,
-      "y": 61
+      "y": 61,
+      "local_name": "محطة المعمورة"
     },
     {
       "name": "Mahattat Abu Ghalib",
       "x": 605,
-      "y": 555
+      "y": 555,
+      "local_name": "محطة أبو غالب"
     },
     {
       "name": "Mahattat Bashtili",
       "x": 718,
-      "y": 644
+      "y": 644,
+      "local_name": "محطة بشتيل"
     },
     {
       "name": "Mahattat Quwaysina",
       "x": 700,
-      "y": 422
+      "y": 422,
+      "local_name": "محطة قويسنا"
     },
     {
       "name": "Mahattat al Jabal al Asfar",
       "x": 793,
-      "y": 588
+      "y": 588,
+      "local_name": "محطة الجبل الأصفر"
     },
     {
       "name": "Mahattat al Tawfiqiyah",
       "x": 538,
-      "y": 292
+      "y": 292,
+      "local_name": "محطة التوفيقية"
     },
     {
       "name": "Mahattat al Tayriyah",
       "x": 549,
-      "y": 375
+      "y": 375,
+      "local_name": "محطة الطيرية"
     },
     {
       "name": "Mandara Station",
       "x": 233,
-      "y": 69
+      "y": 69,
+      "local_name": "محطة المندرة"
     },
     {
       "name": "Manial Shiha",
       "x": 741,
-      "y": 710
+      "y": 710,
+      "local_name": "منيل شيحا"
     },
     {
       "name": "Manshiyet Sultan",
       "x": 608,
-      "y": 431
+      "y": 431,
+      "local_name": "منشية سلطان"
     },
     {
       "name": "Mehallet Roh",
       "x": 677,
-      "y": 264
+      "y": 264,
+      "local_name": "محلة روح"
     },
     {
       "name": "Menouf",
       "x": 617,
-      "y": 463
+      "y": 463,
+      "local_name": "منوف"
     },
     {
       "name": "Minya Al-Qamh",
       "x": 784,
-      "y": 438
+      "y": 438,
+      "local_name": "منيا القمح"
     },
     {
       "name": "Misr Train Station",
       "x": 188,
-      "y": 110
+      "y": 110,
+      "local_name": "محطة مصر"
     },
     {
       "name": "Mit Ghamr",
       "x": 751,
-      "y": 339
+      "y": 339,
+      "local_name": "ميت غمر"
     },
     {
       "name": "Moharram Bey",
       "x": 197,
-      "y": 113
+      "y": 113,
+      "local_name": "محطة محرم بيك"
     },
     {
       "name": "Montazah",
       "x": 236,
-      "y": 67
+      "y": 67,
+      "local_name": "محطة المنتزة"
     },
     {
       "name": "Mutubis",
       "x": 445,
-      "y": 65
+      "y": 65,
+      "local_name": "مطوبس"
     },
     {
       "name": "Qaha",
       "x": 729,
-      "y": 549
+      "y": 549,
+      "local_name": "قها"
     },
     {
       "name": "Qallin",
       "x": 576,
-      "y": 179
+      "y": 179,
+      "local_name": "قلين"
     },
     {
       "name": "Qalyub",
       "x": 736,
-      "y": 599
+      "y": 599,
+      "local_name": "قليوب"
     },
     {
       "name": "Ramses Station",
       "x": 745,
-      "y": 656
+      "y": 656,
+      "local_name": "محطة رمسيس"
     },
     {
       "name": "Sad Pasha Zaghlul",
       "x": 745,
-      "y": 380
+      "y": 380,
+      "local_name": "سعد باشا زغلول"
     },
     {
       "name": "Samadon",
       "x": 625,
-      "y": 525
+      "y": 525,
+      "local_name": "سمادون"
     },
     {
       "name": "Samannud",
       "x": 745,
-      "y": 220
+      "y": 220,
+      "local_name": "سمنود"
     },
     {
       "name": "Sandanhur",
       "x": 720,
-      "y": 488
+      "y": 488,
+      "local_name": "سندنهور"
     },
     {
       "name": "Sandoub",
       "x": 805,
-      "y": 195
+      "y": 195,
+      "local_name": "محطة سندوب"
     },
     {
       "name": "Sers Al-Layyan",
       "x": 631,
-      "y": 469
+      "y": 469,
+      "local_name": "سرس الليان"
     },
     {
       "name": "Shebin Al-Qanater Station",
       "x": 773,
-      "y": 535
+      "y": 535,
+      "local_name": "محطة شبين القناطر"
     },
     {
       "name": "Shibin Al-Kom",
       "x": 644,
-      "y": 418
+      "y": 418,
+      "local_name": "شبين الكوم"
     },
     {
       "name": "Shibin Al-Kom New Station",
       "x": 640,
-      "y": 411
+      "y": 411,
+      "local_name": "شبين الكوم الجديدة"
     },
     {
       "name": "Shobra Al-Kheima",
       "x": 744,
-      "y": 627
+      "y": 627,
+      "local_name": "شبرا الخيمة"
     },
     {
       "name": "Sidi Beshr",
       "x": 225,
-      "y": 79
+      "y": 79,
+      "local_name": "سيدي بشر"
     },
     {
       "name": "Sidi Gaber Train Station",
       "x": 204,
-      "y": 98
+      "y": 98,
+      "local_name": "محطة قطار سيدى جابر"
     },
     {
       "name": "Station 1",
@@ -653,32 +750,38 @@
     {
       "name": "Subk Al-Dahak",
       "x": 671,
-      "y": 472
+      "y": 472,
+      "local_name": "سبك الضحاك"
     },
     {
       "name": "Tala",
       "x": 620,
-      "y": 358
+      "y": 358,
+      "local_name": "تلا"
     },
     {
       "name": "Talkha",
       "x": 799,
-      "y": 177
+      "y": 177,
+      "local_name": "طلخا"
     },
     {
       "name": "Tanta",
       "x": 640,
-      "y": 309
+      "y": 309,
+      "local_name": "محطة قطار طنطا"
     },
     {
       "name": "Tukh",
       "x": 724,
-      "y": 515
+      "y": 515,
+      "local_name": "طوخ"
     },
     {
       "name": "Zifta",
       "x": 745,
-      "y": 337
+      "y": 337,
+      "local_name": "زفتى"
     }
   ],
   "tracks": [

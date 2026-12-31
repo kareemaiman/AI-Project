@@ -9,7 +9,7 @@ from typing import Dict, Tuple
 from core.models import RailwayGraph, RouteConfig
 
 TRACK_KEYS = ("length_km", "speed_kmh", "tracks", "blocks", "gradient_permille", "bidirectional")
-TRAIN_KEYS = ("max_speed_kmh", "acceleration_ms2", "braking_ms2", "length_m")
+TRAIN_KEYS = ("max_speed_kmh", "acceleration_ms2", "braking_ms2", "length_m", "layover_s")
 CALL_KEYS = (("dwell_min", "dwell"), ("arrive_min", "arrive"), ("depart_min", "depart"))
 
 
@@ -26,6 +26,10 @@ def graph_from_dict(data: dict, default_speed_kmh: float = 100.0) -> RailwayGrap
             s["name"], int(s["x"]), int(s["y"]), s.get("platforms"),
             s.get("platform_lengths_m"), s.get("sidings_m"), bool(s.get("junction", False))
         )
+        if "demand" in s:
+            graph.demand[s["name"].strip()] = max(0.0, float(s["demand"]))
+        if s.get("local_name"):
+            graph.local_names[s["name"].strip()] = s["local_name"]
     for track in data.get("tracks", []):
         if isinstance(track, dict):
             graph.add_track(track["from"], track["to"], **{k: track[k] for k in TRACK_KEYS if k in track})
@@ -77,6 +81,10 @@ def _station_entry(graph: RailwayGraph, name: str, pos: Tuple[int, int]) -> dict
             entry[key] = table[name]
     if name in graph.junctions:
         entry["junction"] = True
+    if name in graph.demand:
+        entry["demand"] = graph.demand[name]
+    if name in graph.local_names:
+        entry["local_name"] = graph.local_names[name]
     return entry
 
 

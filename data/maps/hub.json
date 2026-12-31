@@ -2,15 +2,15 @@
   "name": "Central Hub Benchmark",
   "description": "Radial spoke-and-hub railway topology with outer bypass tracks.",
   "stations": [
-    {"name": "Central Hub", "x": 600, "y": 400},
-    {"name": "NorthA", "x": 600, "y": 200},
-    {"name": "NorthB", "x": 600, "y": 100},
-    {"name": "EastA", "x": 800, "y": 400},
-    {"name": "EastB", "x": 900, "y": 400},
-    {"name": "SouthA", "x": 600, "y": 600},
-    {"name": "SouthB", "x": 600, "y": 700},
-    {"name": "WestA", "x": 400, "y": 400},
-    {"name": "WestB", "x": 300, "y": 400}
+    {"name": "Central Hub", "local_name": "المحطة المركزية", "x": 600, "y": 400},
+    {"name": "NorthA", "local_name": "الشمال أ", "x": 600, "y": 200},
+    {"name": "NorthB", "local_name": "الشمال ب", "x": 600, "y": 100},
+    {"name": "EastA", "local_name": "الشرق أ", "x": 800, "y": 400},
+    {"name": "EastB", "local_name": "الشرق ب", "x": 900, "y": 400},
+    {"name": "SouthA", "local_name": "الجنوب أ", "x": 600, "y": 600},
+    {"name": "SouthB", "local_name": "الجنوب ب", "x": 600, "y": 700},
+    {"name": "WestA", "local_name": "الغرب أ", "x": 400, "y": 400},
+    {"name": "WestB", "local_name": "الغرب ب", "x": 300, "y": 400}
   ],
   "tracks": [
     ["Central Hub", "NorthA"],

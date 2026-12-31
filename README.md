@@ -1,11 +1,11 @@
 # Smart Rail: Multi-Train AI Scheduling & Conflict Resolution Simulator
 
 [![Python 3.9+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Pygame](https://img.shields.io/badge/GUI-Pygame%20%26%20Pygame--GUI-green.svg)](https://www.pygame.org/)
+[![Qt](https://img.shields.io/badge/GUI-PySide6%20%28Qt%29-green.svg)](https://doc.qt.io/qtforpython-6/)
 [![NetworkX](https://img.shields.io/badge/Graph-NetworkX-orange.svg)](https://networkx.org/)
 [![Architecture](https://img.shields.io/badge/Architecture-Data--Driven%20MVC-purple.svg)](#codebase-package-blueprint)
 
-An interactive, multi-agent railway simulation, network topology designer, and AI-driven conflict resolution engine built with Python, Pygame, and NetworkX.
+An interactive, multi-agent railway simulation, network topology designer, and AI-driven conflict resolution engine built with Python, Qt (PySide6), and NetworkX.
 
 ---
 
@@ -19,7 +19,7 @@ An interactive, multi-agent railway simulation, network topology designer, and A
 | Central Hub Benchmark (Live Stats) | Procedural Random Map Generator |
 | :---: | :---: |
 | ![Hub Network](docs/screenshots/hub_network.png) | ![Random Map](docs/screenshots/random_map.png) |
-| *Hub topology and live statistics* | *Procedural Prim's MST network with generated fleet* |
+| *Hub topology and live train status* | *Procedural Prim's MST network with generated fleet* |
 
 ---
 
@@ -77,7 +77,7 @@ An interactive, multi-agent railway simulation, network topology designer, and A
 ├── tools/               # Command-line programs: python -m tools.<name>
 ├── importers/           # OpenStreetMap, GTFS and railML import
 ├── generators/          # Random network generator
-├── ui/                  # Pygame widgets, drawing and mouse handling
+├── ui/                  # Qt window, map view, panels and timeline
 ├── data/                # config.json and maps/
 ├── tests/               # Unit, integration and randomised tests
 └── docs/                # Guides, session reports, todo list, screenshots, archive
@@ -126,18 +126,23 @@ python -m tools.check_schedules --days 7
 
 | Action | Control / Interaction |
 | :--- | :--- |
-| **Pan Map** | Left-Click and Drag on map canvas |
-| **Zoom In / Out** | `+` and `-` buttons on bottom-left |
-| **Select / Link Stations** | Left-Click first station, then Left-Click second station |
-| **Delete Station / Track** | Right-Click directly on a station node or track line |
-| **Add Station** | Enter Name, X, Y in **CONFIG** tab and press <kbd>Enter</kbd> |
-| **Cycle Maps** | Click **MAP** button in **CONFIG** tab to cycle JSON scenarios |
-| **Generate Random Map** | Click **GENERATE RANDOM MAP** in **CONFIG** tab |
-| **Save Custom Map** | Click **SAVE MAP JSON** in **CONFIG** tab |
-| **Choose Algorithm** | Use the dropdown in the **CONFIG** tab (`FIRST_FIT`, `GREEDY`, `PRIORITY_EDF`, `DYNAMIC_REROUTE`) |
-| **Add / Update Train** | Configure ID, Color, Start Delay (minutes), Priority (1-3), and comma-separated Stops in **SCHED** tab, then click **ADD / UPDATE TRAIN** |
-| **Start / Stop Simulation** | Click **START SIMULATION** / **STOP SIMULATION** |
-| **Scroll Gantt Chart** | Mouse Wheel Up/Down while **TABLE** tab is active |
+| **Move / zoom the map** | Drag empty space, scroll to zoom, **Fit** (<kbd>F</kbd>) to see everything |
+| **Arabic mode** | The **العربية / English** button in the top bar; the choice is remembered |
+| **Undo an edit** | **Undo** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) takes back station, track and train changes while stopped |
+| **Import a real railway** | **Import…**, type a city or country, pick the match (or `python -m tools.import_city "Alexandria, Egypt"`) |
+| **Add a station** | **Add station** tool (<kbd>S</kbd>), click the map, type a name |
+| **Link two stations** | **Add track** tool (<kbd>T</kbd>), click one station then the other |
+| **Delete a station or track** | **Delete** tool (<kbd>D</kbd>), click it; or select it and press <kbd>Delete</kbd> |
+| **Select things** | With **Select**, click a station, track or train. A chosen train shows its route |
+| **Open, generate or save a map** | **Map** list, **Random** and **Save…** (<kbd>Ctrl</kbd>+<kbd>S</kbd>) in the top bar |
+| **Random trains** | **Trains** tab → **Random…** (this map) or top bar **Random** (new map): choose the number of trains and the fewest and most stations per route |
+| **Add or edit a train** | **Trains** tab: pick a train or **+ New train**, set colour, priority and delay, build the route from the list or by clicking stations, then save |
+| **Plan the best service** | **Plan service…** in the bottom bar: choose the number of trains, compare the plan with the current trains, then **Use this plan** (or `python -m tools.plan egypt --trains 8`) |
+| **Adjust the planner** | **Planner** tab: search method and every number the planner uses; **Reset to defaults** restores them |
+| **Run the simulation** | **Play / Pause** (<kbd>Space</kbd>) and **Stop**, with the speed slider beside them |
+| **Choose the scheduler** | **Scheduler** list in the bottom bar (only while stopped) |
+| **Watch trains** | **Live** tab; click a train there or on the map to highlight it |
+| **Track occupancy** | The 24-hour timeline under the map; hover a bar for details, **Timeline** hides it |
 
 ---
 

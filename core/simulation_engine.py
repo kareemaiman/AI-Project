@@ -5,6 +5,7 @@ Coordinates discrete simulation ticks, dynamic train agent physics updates,
 multi-algorithm deconfliction dispatching, and live telemetry tracking.
 """
 
+import heapq
 from typing import Dict, List, Set
 from algorithms import ALGORITHM_REGISTRY, BaseScheduler, FirstFitScheduler
 from core.config_manager import ConfigManager
@@ -117,19 +118,26 @@ class SimulationEngine:
 
         # Pre-plan 24-hour cycle, letting the solver decide who books track first
         runnable = [cfg for cfg in train_route_configs.values() if cfg.stops]
-        for cfg in self.scheduler.planning_order(runnable):
-            tid = cfg.train_id
-            agent = train_agents[tid]
-            curr_plan_time = cfg.start_delay
-            while curr_plan_time < day_limit:
-                events = self._plan_trip(cfg, curr_plan_time)
-                if not events:
-                    break
-                planned_events.extend(events)
-                agent.schedule_queue.extend(events)
-                if cfg.runs_once:
-                    break
-                curr_plan_time = events[-1].end_time + loop_delay
+        # A train is booked for the whole day at once, except in a regular service
+        # (trains with a set layover), where trips are booked in time order.
+        regular = any(cfg.layover_s for cfg in runnable)
+        queue = []
+        for order, cfg in enumerate(self.scheduler.planning_order(runnable)):
+            when = cfg.start_delay
+            queue.append(((when, order) if regular else (order, when), when, order, cfg))
+        heapq.heapify(queue)
+        while queue:
+            _, when, order, cfg = heapq.heappop(queue)
+            if when >= day_limit:
+                continue
+            events = self._plan_trip(cfg, when)
+            if not events:
+                continue
+            planned_events.extend(events)
+            train_agents[cfg.train_id].schedule_queue.extend(events)
+            if not cfg.runs_once:
+                when = events[-1].end_time + int(cfg.layover_s or loop_delay)
+                heapq.heappush(queue, ((when, order) if regular else (order, when), when, order, cfg))
 
         self._validate_plan(train_route_configs, planned_events)
         for agent in train_agents.values():
@@ -239,7 +247,8 @@ class SimulationEngine:
             else:
                 agent.status = "ARRIVED"
                 self.schedule_agent_loop(
-                    tid, self.sim_time + loop_delay, train_agents, train_route_configs
+                    tid, self.sim_time + int(train_route_configs[tid].layover_s or loop_delay),
+                    train_agents, train_route_configs
                 )
 
             self._update_presence(agent)

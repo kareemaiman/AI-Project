@@ -22,6 +22,14 @@ from importers.common import drawing_positions, haversine_km, unique_name
 URBAN = {"subway", "light_rail", "monorail", "tram"}  # Stations of other railways
 
 
+def parse_tracks(text) -> int:
+    """Reads a tracks tag, taking anything unreadable as a single line."""
+    try:
+        return max(1, int(str(text).split(";")[0]))
+    except ValueError:
+        return 1
+
+
 def parse_speed(text: Optional[str]) -> Optional[float]:
     """Reads a maxspeed tag in km/h or mph."""
     if not text:
@@ -41,23 +49,39 @@ def _station_name(tags: dict) -> Optional[str]:
     return (latin or names or [None])[0]
 
 
-def _read(data: dict):
+def _arabic_names(data: dict) -> Dict[str, str]:
+    """Arabic names of stations, keyed by the name the map uses."""
+    found = {}
+    for element in data.get("elements", []):
+        tags = element.get("tags", {})
+        shown = _station_name(tags)
+        for key in ("name:ar", "name"):
+            value = tags.get(key, "")
+            if shown and any("\u0600" <= c <= "\u06ff" for c in value):
+                found.setdefault(shown.strip(), value)
+                break
+    return found
+
+
+def _read(data: dict, include_urban: bool = False):
     """Splits an extract into node positions, rail adjacency and station nodes."""
     positions, stations, ways = {}, {}, []
+    lines = {"rail"} | (URBAN | {"narrow_gauge"} if include_urban else set())
+    stops = {"station", "halt"} | ({"tram_stop"} if include_urban else set())
     for element in data.get("elements", []):
         tags = element.get("tags", {})
         if element["type"] == "node":
             positions[element["id"]] = (element["lat"], element["lon"])
-            urban = tags.get("station") in URBAN or tags.get("subway") == "yes"
+            urban = not include_urban and (tags.get("station") in URBAN or tags.get("subway") == "yes")
             name = _station_name(tags)
-            if tags.get("railway") in ("station", "halt") and name is not None and not urban:
+            if tags.get("railway") in stops and name is not None and not urban:
                 stations[element["id"]] = name
-        elif element["type"] == "way" and tags.get("railway") == "rail" and "service" not in tags:
+        elif element["type"] == "way" and tags.get("railway") in lines and "service" not in tags:
             ways.append((element["nodes"], tags))
 
     adjacency: Dict[int, Dict[int, tuple]] = {}
     for nodes, tags in ways:
-        info = (parse_speed(tags.get("maxspeed")), int(tags.get("tracks", 1)))
+        info = (parse_speed(tags.get("maxspeed")), parse_tracks(tags.get("tracks", 1)))
         for a, b in zip(nodes, nodes[1:]):
             if a in positions and b in positions:
                 length = haversine_km(positions[a], positions[b])
@@ -175,7 +199,9 @@ def _renamed(pair: frozenset, local: Dict[str, str]):
     return [placeholder.get(name, name) for name in pair]
 
 
-def import_osm(path: str, snap_within_km: float = 0.5, merge_km: float = 0.3) -> dict:
+def import_osm(
+    path: str, snap_within_km: float = 0.5, merge_km: float = 0.3, include_urban: bool = False
+) -> dict:
     """
     Converts an Overpass JSON file to map file data.
 
@@ -184,7 +210,9 @@ def import_osm(path: str, snap_within_km: float = 0.5, merge_km: float = 0.3) ->
     between the same two places become parallel tracks.
     """
     with open(path, encoding="utf-8") as f:
-        positions, adjacency, stations = _read(json.load(f))
+        data = json.load(f)
+    arabic = _arabic_names(data)
+    positions, adjacency, stations = _read(data, include_urban)
     names = _snap(positions, adjacency, stations, snap_within_km)
     seeds = sorted(names) + sorted(n for n, links in adjacency.items() if len(links) >= 3)
     adjacency, owner = _merge(positions, adjacency, seeds, merge_km)
@@ -223,6 +251,7 @@ def import_osm(path: str, snap_within_km: float = 0.5, merge_km: float = 0.3) ->
     sections = {frozenset(_renamed(pair, local)): routes for pair, routes in sections.items()}
 
     used = {name for pair in sections for name in pair}
+    local = {**{n: arabic[n] for n in used if n in arabic}, **local}
     coordinates = {name: positions[node] for node, name in names.items() if name in used}
     drawn = drawing_positions(coordinates)
     tracks = []

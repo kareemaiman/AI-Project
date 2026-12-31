@@ -2,16 +2,16 @@
   "name": "London Rail Terminals",
   "description": "Topological map of major London railway terminals and junction interconnects.",
   "stations": [
-    {"name": "Paddington", "x": 200, "y": 300},
-    {"name": "Marylebone", "x": 300, "y": 250},
-    {"name": "Euston", "x": 400, "y": 200},
-    {"name": "Kings Cross", "x": 500, "y": 200},
-    {"name": "Liverpool St", "x": 700, "y": 250},
-    {"name": "London Bridge", "x": 650, "y": 450},
-    {"name": "Waterloo", "x": 500, "y": 500},
-    {"name": "Victoria", "x": 350, "y": 500},
-    {"name": "Clapham Jct", "x": 200, "y": 600},
-    {"name": "Stratford", "x": 800, "y": 150}
+    {"name": "Paddington", "local_name": "بادينغتون", "x": 200, "y": 300},
+    {"name": "Marylebone", "local_name": "ماريليبون", "x": 300, "y": 250},
+    {"name": "Euston", "local_name": "يوستن", "x": 400, "y": 200},
+    {"name": "Kings Cross", "local_name": "كينغز كروس", "x": 500, "y": 200},
+    {"name": "Liverpool St", "local_name": "ليفربول ستريت", "x": 700, "y": 250},
+    {"name": "London Bridge", "local_name": "جسر لندن", "x": 650, "y": 450},
+    {"name": "Waterloo", "local_name": "واترلو", "x": 500, "y": 500},
+    {"name": "Victoria", "local_name": "فيكتوريا", "x": 350, "y": 500},
+    {"name": "Clapham Jct", "local_name": "تقاطع كلافام", "x": 200, "y": 600},
+    {"name": "Stratford", "local_name": "ستراتفورد", "x": 800, "y": 150}
   ],
   "tracks": [
     ["Paddington", "Marylebone"],

@@ -5,6 +5,7 @@ __pycache__/
 
 # Pygame & OS generated
 *.log
+*.log.*
 .DS_Store
 Thumbs.db
 
@@ -26,3 +27,8 @@ scripts/
 # Test and coverage output
 .pytest_cache/
 .coverage
+# Raw OpenStreetMap downloads
+data/imports/
+# The user's interface choices
+data/preferences.json
+data/planner_settings.json

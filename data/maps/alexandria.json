@@ -1,0 +1,191 @@
+{
+  "name": "Alexandria",
+  "description": "Imported from OpenStreetMap data, (c) OpenStreetMap contributors (ODbL).",
+  "stations": [
+    {
+      "name": "Al Zahria Station",
+      "x": 612,
+      "y": 173,
+      "local_name": "محطة الظاهرية"
+    },
+    {
+      "name": "Al-Hadra",
+      "x": 559,
+      "y": 216,
+      "local_name": "الحضرة"
+    },
+    {
+      "name": "Al-Metras",
+      "x": 473,
+      "y": 294,
+      "local_name": "المتراس"
+    },
+    {
+      "name": "Al-Noqrashi",
+      "x": 632,
+      "y": 140,
+      "local_name": "النقراشى"
+    },
+    {
+      "name": "Asafra Station",
+      "x": 675,
+      "y": 97,
+      "local_name": "محطة العصافرة"
+    },
+    {
+      "name": "Bakous",
+      "x": 619,
+      "y": 166,
+      "local_name": "باكوس"
+    },
+    {
+      "name": "Gheprial",
+      "x": 627,
+      "y": 157,
+      "local_name": "غبريال"
+    },
+    {
+      "name": "Maamoura",
+      "x": 743,
+      "y": 60,
+      "local_name": "محطة المعمورة"
+    },
+    {
+      "name": "Mandara Station",
+      "x": 683,
+      "y": 87,
+      "local_name": "محطة المندرة"
+    },
+    {
+      "name": "Misr Train Station",
+      "x": 522,
+      "y": 236,
+      "local_name": "محطة مصر"
+    },
+    {
+      "name": "Moharram Bey",
+      "x": 553,
+      "y": 248,
+      "local_name": "محطة محرم بيك"
+    },
+    {
+      "name": "Montazah",
+      "x": 695,
+      "y": 79,
+      "local_name": "محطة المنتزة"
+    },
+    {
+      "name": "Sidi Beshr",
+      "x": 654,
+      "y": 124,
+      "local_name": "سيدي بشر"
+    },
+    {
+      "name": "Sidi Gaber Train Station",
+      "x": 577,
+      "y": 191,
+      "local_name": "محطة قطار سيدى جابر"
+    },
+    {
+      "name": "Station 1",
+      "x": 60,
+      "y": 710,
+      "local_name": "قرية بهيج"
+    },
+    {
+      "name": "Station 2",
+      "x": 628,
+      "y": 149,
+      "local_name": "محطة الرمل الميري"
+    }
+  ],
+  "tracks": [
+    {
+      "from": "Al Zahria Station",
+      "to": "Bakous",
+      "length_km": 0.654
+    },
+    {
+      "from": "Al Zahria Station",
+      "to": "Sidi Gaber Train Station",
+      "length_km": 2.554,
+      "tracks": 2
+    },
+    {
+      "from": "Al-Hadra",
+      "to": "Misr Train Station",
+      "length_km": 2.718,
+      "tracks": 2
+    },
+    {
+      "from": "Al-Hadra",
+      "to": "Sidi Gaber Train Station",
+      "length_km": 2.01
+    },
+    {
+      "from": "Al-Metras",
+      "to": "Moharram Bey",
+      "length_km": 6.24,
+      "tracks": 2
+    },
+    {
+      "from": "Al-Metras",
+      "to": "Station 1",
+      "length_km": 42.225
+    },
+    {
+      "from": "Al-Noqrashi",
+      "to": "Sidi Beshr",
+      "length_km": 1.703,
+      "tracks": 2
+    },
+    {
+      "from": "Al-Noqrashi",
+      "to": "Station 2",
+      "length_km": 0.663,
+      "tracks": 2
+    },
+    {
+      "from": "Asafra Station",
+      "to": "Mandara Station",
+      "length_km": 0.831,
+      "tracks": 2
+    },
+    {
+      "from": "Asafra Station",
+      "to": "Sidi Beshr",
+      "length_km": 2.197,
+      "tracks": 2
+    },
+    {
+      "from": "Bakous",
+      "to": "Gheprial",
+      "length_km": 0.769,
+      "tracks": 2
+    },
+    {
+      "from": "Gheprial",
+      "to": "Station 2",
+      "length_km": 0.551
+    },
+    {
+      "from": "Maamoura",
+      "to": "Montazah",
+      "length_km": 3.461,
+      "tracks": 2
+    },
+    {
+      "from": "Mandara Station",
+      "to": "Montazah",
+      "length_km": 0.929,
+      "tracks": 2
+    },
+    {
+      "from": "Moharram Bey",
+      "to": "Sidi Gaber Train Station",
+      "length_km": 8.94,
+      "tracks": 2
+    }
+  ],
+  "trains": []
+}

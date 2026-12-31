@@ -67,6 +67,7 @@ class RouteConfig:
     calls: Dict[int, Dict[str, int]] = field(default_factory=dict)
     # Each: {"station": name, "from_train": id, "min_transfer": s}
     connections: List[Dict] = field(default_factory=list)
+    layover_s: float = 0.0  # Turnaround at the end of a trip; 0: the configured default
     repeat: str = "return"  # "return": shuttle back and forth; "once": run a single trip
 
     @property

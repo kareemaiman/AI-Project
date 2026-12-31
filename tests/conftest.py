@@ -12,9 +12,20 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
-os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
-os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.chdir(ROOT)
+
+
+@pytest.fixture(autouse=True)
+def english(tmp_path, monkeypatch):
+    """Every test starts in English and never touches the user's saved choice."""
+    from ui import i18n
+    monkeypatch.setattr(i18n, "preference_path", tmp_path / "preferences.json")
+    from analysis import variables
+    monkeypatch.setattr(variables, "settings_path", tmp_path / "planner_settings.json")
+    i18n.set_language("en")
+    yield
+    i18n.set_language("en")
 
 
 @pytest.fixture

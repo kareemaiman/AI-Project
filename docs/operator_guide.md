@@ -16,6 +16,7 @@ Run these from the project root.
 | `.venv/bin/python -m tools.optimise hub --exact` | Exact CP-SAT plan against first-fit. Install with `pip install -r requirements-exact.txt`. |
 | `python -m tools.validate egypt observed.csv` | Compares simulated arrivals with recorded ones (`train_id,station,arrival`). |
 | `python -m tools.import_map osm\|gtfs\|railml SOURCE TARGET` | Converts a local file into a map file. |
+| `python -m tools.import_city "Alexandria, Egypt"` | Downloads a place's railway from OpenStreetMap (Nominatim and Overpass; servers set under `import` in `data/config.json`). `--urban` adds metro and trams. No timetable is included. |
 | `python -m tools.check_schedules --days 7` | Re-checks every map and solver with the independent validator. |
 
 ## Map file
@@ -55,6 +56,9 @@ figure. It is otherwise unchecked:
 - Track counts are inferred from lines drawn side by side; check them.
 - Nameless stations are left out; stations named only in Arabic appear as
   `Station N`, with the original in `local_name`.
+- Arabic names (`local_name`, shown in Arabic mode) for the other stations were
+  fetched from OpenStreetMap on 2026-12-31 and matched by English name; junction
+  names are translations.
 - Platform counts, signalling, gradients, trains and the timetable are missing.
 
 ## Limits
@@ -76,3 +80,57 @@ figure. It is otherwise unchecked:
 
 It is also worth looking at [OSRD](https://osrd.fr), an open-source tool in this
 space, before building more infrastructure modelling here.
+
+## Planning a service
+
+`python -m tools.plan MAP --trains N [--seconds S] [--csv FILE] [--save NEW_MAP]`,
+or **Plan service…** in the window. It picks lines that trains shuttle along,
+shares the trains between them, books the best candidates in the scheduler and
+reports waiting, riding, changes and time trains are held.
+
+### The Planner tab
+
+Every number the planner uses has a control there. Changes apply at once and are
+kept in `data/planner_settings.json`; `tools/plan.py` reads the same file. The
+"Trains and track" values also change how the simulation itself runs, from the
+next time you press Play.
+
+### Search methods
+
+| Method | How it searches |
+|---|---|
+| Local search | Adds trains one at a time, then keeps making small changes |
+| Evolution (default) | Breeds a population of plans: tournaments, crossover, mutation |
+| Evolution + decision tree / random forest / small neural net | As above, but a model trained on the plans rated so far guesses which children are worth rating |
+
+The models learn from the current map during one search and are then thrown away.
+They do not learn from passengers or from earlier runs.
+
+Evolution is the default because, over three maps (Egypt, Cairo-Alexandria,
+Alexandria; 60 seconds, 10 seeds each), it averaged about 0.5% behind the best
+method and needs no model training. Evolution with a decision tree did equally
+well. On Cairo-Alexandria no method was reliably better than another. Different
+random seeds still give somewhat different plans (scores of 241 to 278 there),
+so on a large map it is worth trying a few.
+
+The planner does that itself: **Searches run side by side** (default 4) starts
+that many searches with different seeds, each for the full search time, and
+keeps the best plans of all. Set it no higher than your processor has threads.
+The gain is small: on Cairo-Alexandria (30 trains, 20 seconds, 10 seeds), going
+from 1 to 4 moved the average score from 256 to 254 and the worst from 272 to
+263, and four searches did better in 6 seeds of 10. Compare the methods on
+your own map with `python -m tools.benchmark egypt:8 --seconds 20 --seeds 3`.
+
+What the figures assume:
+
+- There is no passenger data. Every pair of stations counts equally, unless a
+  station in the map file has a `"demand"` weight (default 1; 0 means nobody).
+- Passengers arrive at random, take the line that looks quickest, and a change
+  costs 5 minutes on top of the wait. Lines sharing a section are not combined.
+- Averages cover a whole 24-hour day of service.
+- Trains call at every station on their line. There are no express patterns,
+  depots, crew limits or rush hours.
+- Only a limited number of candidate routes is considered. Every station with
+  track is on at least one of them.
+- The search is a heuristic. It finds good plans, not provably the best, and a
+  longer search can find a better one.

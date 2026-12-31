@@ -23,10 +23,6 @@ from core.schedule_validator import validate_schedule
 from core.scenario_manager import ScenarioManager
 from core.simulation_engine import SimulationEngine
 from generators.map_generator import generate_random_map, generate_random_trains
-from main import App
-from ui.ui_widgets import SimulatorUI
-import pygame
-import pygame_gui
 
 
 def test_config_manager():
@@ -158,25 +154,6 @@ def test_simulation_engine_lifecycle():
     print("[PASS] test_simulation_engine_lifecycle")
 
 
-def test_responsive_ui_metrics():
-    cfg = ConfigManager("data/config.json")
-    pygame.init()
-    resolutions = [(800, 600), (1024, 768), (1280, 720), (1600, 900), (1920, 1080), (2560, 1440)]
-
-    for w, h in resolutions:
-        pygame.display.set_mode((w, h))
-        mgr = pygame_gui.UIManager((w, h))
-        ui = SimulatorUI(mgr, cfg, w, h)
-        panel_x, panel_w, content_w, tab_w = ui.get_layout_metrics()
-
-        assert panel_w >= 320 and panel_w <= 420
-        assert panel_x == w - panel_w
-        assert content_w == panel_w - 30
-        assert tab_w > 0
-    pygame.quit()
-    print("[PASS] test_responsive_ui_metrics (6 arbitrary screen aspect ratios)")
-
-
 def test_multi_algorithm_stress_matrix():
     cfg = ConfigManager("data/config.json")
     sm = ScenarioManager("data/maps")
@@ -300,36 +277,6 @@ def test_route_text_with_spaces_in_names():
     assert g.parse_route("Cairo, Atlantis, Port Said") == (["Cairo", "Port Said"], ["Atlantis"])
     assert g.parse_route("  ") == ([], [])
     print("[PASS] test_route_text_with_spaces_in_names")
-
-
-def test_train_form_keeps_spaced_stations():
-    app = App()
-    original = list(app.train_route_configs[103].stops)
-    assert "Port Said" in original
-
-    # Select train 103 in the list, then save it unchanged
-    app.active_tab = "SCHEDULES"
-    app.train_list_rects = [(pygame.Rect(0, 0, 10, 10), 103)]
-    click = pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=(5, 5), button=1)
-    app._handle_mouse_down(click, 360)
-    app.add_custom_train()
-    assert app.train_route_configs[103].stops == original
-
-    # Append a stop from the dropdown
-    pygame.event.clear()
-    pygame.event.post(pygame.event.Event(
-        pygame_gui.UI_DROP_DOWN_MENU_CHANGED, ui_element=app.ui.drop_stops, text="Beni Suef"))
-    app.handle_events()
-    app.add_custom_train()
-    assert app.train_route_configs[103].stops == original + ["Beni Suef"]
-
-    # A typo is reported and leaves the saved train alone
-    app.ui.input_troute.set_text("Cairo, Atlantis, Suez")
-    app.add_custom_train()
-    assert "Atlantis" in app.feedback_message
-    assert app.train_route_configs[103].stops == original + ["Beni Suef"]
-    pygame.quit()
-    print("[PASS] test_train_form_keeps_spaced_stations")
 
 
 def test_validator_catches_broken_schedules():

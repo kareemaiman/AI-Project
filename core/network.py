@@ -31,6 +31,8 @@ class RailwayGraph:
         self.platform_lengths: Dict[str, List[float]] = {}
         self.sidings: Dict[str, List[float]] = {}
         self.junctions: Set[str] = set()
+        self.demand: Dict[str, float] = {}  # Passenger weight of stations that are not 1
+        self.local_names: Dict[str, str] = {}  # Name in the local script, for display
         self.closures: List[Closure] = []
         self.default_speed_kmh = default_speed_kmh
         self.km_per_unit = km_per_unit
@@ -170,7 +172,8 @@ class RailwayGraph:
         if name not in self.graph:
             return False
         self.graph.remove_node(name)
-        for table in (self.cached_pos, self.platforms, self.platform_lengths, self.sidings):
+        for table in (self.cached_pos, self.platforms, self.platform_lengths, self.sidings,
+                      self.local_names, self.demand):
             table.pop(name, None)
         self.junctions.discard(name)
         return True
@@ -225,5 +228,5 @@ class RailwayGraph:
         """Clears the whole network."""
         self.graph.clear()
         for table in (self.cached_pos, self.platforms, self.platform_lengths, self.sidings,
-                      self.junctions, self.closures):
+                      self.junctions, self.closures, self.local_names, self.demand):
             table.clear()

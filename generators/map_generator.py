@@ -9,6 +9,7 @@ import math
 import random
 from typing import Dict, List, Tuple
 from core.models import RailwayGraph, RouteConfig
+from generators.fleet import generate_random_trains
 
 
 STATION_NAME_PREFIXES = [
@@ -114,44 +115,3 @@ def generate_random_map(
 
     return graph, trains
 
-
-def generate_random_trains(graph: RailwayGraph, count: int = 6) -> Dict[int, RouteConfig]:
-    """
-    Generates procedural train manifests with varied stops, priority tiers, and colors.
-
-    Args:
-        graph: Active RailwayGraph topology.
-        count: Number of trains to instantiate.
-
-    Returns:
-        Dict[int, RouteConfig]: Map of train ID to RouteConfig.
-    """
-    configs: Dict[int, RouteConfig] = {}
-    nodes = list(graph.cached_pos.keys())
-    if len(nodes) < 2:
-        return configs
-
-    for i in range(1, count + 1):
-        route_len = min(len(nodes), random.randint(3, 5))
-        route: List[str] = [random.choice(nodes)]
-
-        for _ in range(route_len - 1):
-            candidates = [n for n in nodes if n != route[-1]]
-            if not candidates:
-                break
-            route.append(random.choice(candidates))
-
-        # Assign priority (30% Express, 50% Standard, 20% Freight)
-        rand_val = random.random()
-        priority = 1 if rand_val < 0.3 else (2 if rand_val < 0.8 else 3)
-
-        color = ((i * 55 + 30) % 255, (i * 85 + 70) % 255, (i * 125 + 50) % 255)
-        configs[i] = RouteConfig(
-            train_id=i,
-            stops=route,
-            color=color,
-            start_delay=(i - 1) * 20 * 60,
-            priority=priority
-        )
-
-    return configs
